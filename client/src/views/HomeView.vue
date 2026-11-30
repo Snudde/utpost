@@ -56,42 +56,45 @@ const { data, error } = useQuery({ query: HOME_QUERY, variables, requestPolicy }
 </script>
 
 <template>
-  <p v-if="error" role="alert">Kunde inte hämta startsidan: {{ error }}</p>
-  <p v-else-if="!data">Laddar…</p>
-  <div v-else>
+  <div>
     <section class="hero">
       <h1>Hitta din nästa tur</h1>
-      <p>{{ data.guides.length }} guider i {{ data.regions.length }} landskap.</p>
+      <p v-if="data">{{ data.guides.length }} guider i {{ data.regions.length }} landskap.</p>
+      <p v-else class="muted">Hämtar guider och landskap…</p>
     </section>
 
-    <label v-if="isEditor" class="muted">
-      <input v-model="showDrafts" type="checkbox" /> Förhandsgranska: visa utkast
-    </label>
-    <NoticeList :notices="data.notices" />
+    <p v-if="error" role="alert">Kunde inte hämta startsidan: {{ error }}</p>
+    <p v-else-if="!data">Laddar…</p>
+    <div v-else>
+      <label v-if="isEditor" class="muted">
+        <input v-model="showDrafts" type="checkbox" /> Förhandsgranska: visa utkast
+      </label>
+      <NoticeList :notices="data.notices" />
 
-    <h2>Populärast just nu</h2>
-    <ul class="list">
-      <li v-for="g in data.popularGuides" :key="g.slug">
-        <RouterLink :to="`/guider/${g.slug}`">{{ g.title }}</RouterLink>
-        <span class="muted"> {{ g.region }}</span>
-      </li>
-    </ul>
+      <h2>Populärast just nu</h2>
+      <ul class="list">
+        <li v-for="g in data.popularGuides" :key="g.slug">
+          <RouterLink :to="`/guider/${g.slug}`">{{ g.title }}</RouterLink>
+          <span class="muted"> {{ g.region }}</span>
+        </li>
+      </ul>
 
-    <h2>Senaste turerna</h2>
-    <ul class="list">
-      <li v-for="t in data.tours" :key="t.id">
-        <RouterLink :to="`/turer/${t.id}`">{{ t.title }}</RouterLink>
-        <span class="muted"> {{ Math.round(t.distanceM / 100) / 10 }} km</span>
-      </li>
-    </ul>
+      <h2>Senaste turerna</h2>
+      <ul class="list">
+        <li v-for="t in data.tours" :key="t.id">
+          <RouterLink :to="`/turer/${t.id}`">{{ t.title }}</RouterLink>
+          <span class="muted"> {{ Math.round(t.distanceM / 100) / 10 }} km</span>
+        </li>
+      </ul>
 
-    <h2>Alla guider</h2>
-    <ul class="list">
-      <li v-for="g in data.guides" :key="g.slug">
-        <RouterLink :to="`/guider/${g.slug}`">{{ g.title }}</RouterLink>
-        <span class="muted"> {{ g.region }} · {{ g.difficulty }} · {{ g.lengthKm }} km</span>
-      </li>
-    </ul>
+      <h2>Alla guider</h2>
+      <ul class="list">
+        <li v-for="g in data.guides" :key="g.slug">
+          <RouterLink :to="`/guider/${g.slug}`">{{ g.title }}</RouterLink>
+          <span class="muted"> {{ g.region }} · {{ g.difficulty }} · {{ g.lengthKm }} km</span>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>
 
