@@ -1,12 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import GuidesView from '../views/GuidesView.vue'
 import { useAuthStore } from '../stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: () => import('../views/HomeView.vue') },
-    { path: '/guider', name: 'guides', component: GuidesView },
+    { path: '/guider', name: 'guides', component: () => import('../views/GuidesView.vue') },
     {
       path: '/guider/:slug',
       name: 'guide',
