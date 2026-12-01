@@ -9,8 +9,8 @@
     },
     "assert": {
       "assertions": {
-        "total-byte-weight": ["error", { "maxNumericValue": 150000 }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 150000 }],
+        "total-byte-weight": ["error", { "maxNumericValue": 85000 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 65000 }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
         "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }]
       }
