@@ -1,6 +1,7 @@
 # Utpost API. Byggs från repots ROT (context: . i compose.yaml, eller `docker build -f api/Dockerfile .`)
 # eftersom api/ beror på workspace-paketet shared/ och lockfilen ligger i roten.
 FROM node:22-alpine
+RUN apk upgrade --no-cache
 
 WORKDIR /app
 
