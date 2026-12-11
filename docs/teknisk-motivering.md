@@ -25,8 +25,10 @@ Hur stor marginal är skulle vara ganksa lätt att övertyga mig att tilldela st
 ## Dokumentationen jag läste
 Sidan: [länk till den officiella dokumentationssidan](https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/getting-started.md)
 Läst: 2026-12-11
-Det som avgjorde: <vad sidan sa som avgjorde hur kontrollen är konfigurerad hos er>
-Det den inte svarade på: <en sak du inte hittade svar på där>
+
+Det som avgjorde: Hur `assertions` skiljer på `error` (stoppar CI) och `warn` (bara varning), samt `maxNumericValue` för att sätta exakta gränser per mätvärde. Det gjorde att vi satte `error` på stabila värden (filstorlekar och CLS) och `warn` på LCP som lätt svajar i CI.
+
+Det den inte svarade på: Vilka exakta budgetgränser som är rimliga för vår egen app. Dokumentationen visar bara syntaxen och generella presets, så gränserna i `lighthouserc.json` (`85 000` byte totalt och `65 000` byte JS) fick vi själva räkna fram utifrån våra mätningar med ~10 kB marginal.
 
 ## Underskrift
 Oskar Svedlund, 2026-12-11
