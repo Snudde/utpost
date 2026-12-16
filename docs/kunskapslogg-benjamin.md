@@ -178,6 +178,59 @@ Fördjupa mig i innebörden av riskerna i OWASP. Har lite ytlig kunskap just nu.
 
 Få mer förståelse för hur man kopplar data till contentful i mer komplexa scenarier och bli bättre på alla migreringssteg som vi lärt oss.
 
+### M10 Vecka 48 – Snabb
+
+**Kursmål: Fullstack 6, 7, 20 Cloud 11** 
+
+### Vad jag förstått
+
+**Fullstack 6, 7:** Lärt mig mäta prestanda med Lighthouse i mobilläge, före och efter varje optimering. Gzip i nginx gav störst effekt, JavaScriptet på startsidan gick från 145 kB till 55 kB. Även förstått lazy routes, skillnaden mellan CSR, SSR och SSG och varför vi behåller CSR.
+
+**Cloude 11:** Lärt mig lägga in en prestandabudget som ett eget jobb i pipelinen, så att en PR som gör appen för tung stoppas.
+
+### Var det syns i mitt arbete
+
+**Branches jag jobbat i:** "m10-matning, m10-documentation"
+
+### Kvar att förstå
+
+Hur man bygger sidor med SSR eller SSG i praktiken.
+
+### M11 Vecka 49 – AI i flödet
+
+**Kursmål: Fullstack 13, 15, 20 Cloud 9** 
+
+### Vad jag förstått
+
+**Fullstack 13, 15:** Förstått att man behöver veta vad som skickas till en AI-tjänst och hur länge det sparas. Även sett att AI-genererad kod kan se rätt ut men bygga på gissningar, vårt formulär för nya turer använde till exempel fält som inte fanns i schemat.
+
+**Cloude 9:** Lärt mig koppla in en AI-granskning i pipelinen som kommenterar på PR:en. Den ger bara förslag och stoppar ingen merge, eftersom modellen inte ser hela repot och kan ha fel.
+
+### Var det syns i mitt arbete
+
+**Branches jag jobbat i:** "m11-ai, m11-registrera-tur"
+
+### Kvar att förstå
+
+Hur ofta AI-granskningen faktiskt har rätt, eftersom vi inte har utvärderat den än. Vill även bli bättre på att själv hitta fel i genererad kod.
+
+### M12 Vecka 49 – Snabb
+
+**Kursmål: ** 
+
+### Vad jag förstått
+
+### Var det syns i mitt arbete
+
+**Branches jag jobbat i:** 
+
+### Kvar att förstå
+
+
+
+
+
+
 
 
 
