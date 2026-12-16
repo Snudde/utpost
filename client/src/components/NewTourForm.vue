@@ -32,8 +32,6 @@ const TITLE_MAX = 120
 const NOTES_MAX = 2000
 const DISTANCE_MAX_KM = 1000
 
-const emit = defineEmits<{ created: [tour: CreatedTour] }>()
-
 const {
   data: guidesData,
   fetching: guidesFetching,
@@ -73,7 +71,7 @@ const form = reactive<FormState>(emptyForm())
 const formElement = ref<HTMLFormElement | null>(null)
 const submitAttempted = ref(false)
 const submitError = ref('')
-const successMessage = ref('')
+const createdTour = ref<CreatedTour | null>(null)
 
 const validationErrors = computed(() => {
   const errors: Partial<Record<keyof FormState, string>> = {}
@@ -120,7 +118,7 @@ async function onSubmit() {
 
   submitAttempted.value = true
   submitError.value = ''
-  successMessage.value = ''
+  createdTour.value = null
 
   if (Object.keys(validationErrors.value).length > 0) {
     await nextTick()
@@ -153,13 +151,12 @@ async function onSubmit() {
 
   Object.assign(form, emptyForm())
   submitAttempted.value = false
-  successMessage.value = `Turen ”${tour.title}” är registrerad.`
-  emit('created', tour)
+  createdTour.value = tour
 }
 </script>
 
 <template>
-  <!-- Att användaren är inloggad förutsätts skyddas av routern och kontrolleras av API:et. -->
+  <!-- Routen /turer/ny kräver inloggning, men det är API:et som skyddar: createTour nekar utan token. -->
   <form
     ref="formElement"
     class="tour-form"
@@ -167,7 +164,7 @@ async function onSubmit() {
     novalidate
     @submit.prevent="onSubmit"
   >
-    <h2 id="tour-form-heading">Registrera ny tur</h2>
+    <h1 id="tour-form-heading">Registrera ny tur</h1>
 
     <div class="field">
       <label for="tour-title">Titel</label>
@@ -253,23 +250,35 @@ async function onSubmit() {
     <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
 
     <div class="actions">
-      <button type="submit" :disabled="saving">
+      <button type="submit" class="button-green" :disabled="saving">
         {{ saving ? 'Sparar…' : 'Spara tur' }}
       </button>
       <!-- Ligger alltid i DOM:en så att skärmläsare läser upp ändringen. -->
-      <p role="status">{{ successMessage }}</p>
+      <p role="status">
+        <template v-if="createdTour">
+          Turen ”{{ createdTour.title }}” är registrerad.
+          <RouterLink :to="`/turer/${createdTour.id}`">Visa turen</RouterLink>
+        </template>
+      </p>
     </div>
   </form>
 </template>
 
 <style scoped>
+/* Samma vita kort som inloggningen (SignIn.vue): felrött på mörk bakgrund går inte att läsa. */
 .tour-form {
   display: grid;
   gap: 1.25rem;
   max-width: 36rem;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 4px;
+  background: #fff;
+  color: black;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.tour-form h2,
+.tour-form h1,
 .tour-form p {
   margin: 0;
 }
@@ -321,9 +330,20 @@ async function onSubmit() {
   align-items: center;
 }
 
-.actions button {
+.button-green {
   min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 3px;
+  background: hsla(160, 100%, 37%, 1);
+  color: black;
   font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-green:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>
