@@ -340,6 +340,12 @@ async function onSubmit() {
   cursor: pointer;
 }
 
+/* Den vanliga länkfärgen är för ljus på vitt (kontrast 2,4:1). Samma mörkgröna som i LoginView. */
+.actions a {
+  color: #2f6b4f;
+  text-decoration: underline;
+}
+
 .button-green[aria-disabled='true'] {
   opacity: 0.6;
   cursor: not-allowed;
