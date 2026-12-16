@@ -1,48 +1,36 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref } from 'vue'
-import { gql, useMutation, useQuery } from '@urql/vue'
+import { useMutation, useQuery } from '@urql/vue'
 import type { CombinedError } from '@urql/vue'
+import { graphql } from '../gql'
+import type { CreateTourMutation } from '../gql/graphql'
 
-// Antaganden om schemat: `guides`, `createTour(input: CreateTourInput!)` och
-// fältnamnen nedan. Byt till genererade typer om projektet har codegen.
-interface Guide {
-  id: string
-  name: string
-}
-
-interface CreatedTour {
-  id: string
-  title: string
-}
-
-interface CreateTourInput {
-  title: string
-  startsAt: string
-  durationMinutes: number
-  guideId: string
-  notes: string | null
-}
-
-const GuidesQuery = gql<{ guides: Guide[] }, Record<string, never>>`
+// Frågorna går genom codegen (graphql() ur ../gql), så att fälten kontrolleras mot API:ets schema.
+// En guide är en led med en titel, inte en person, och en tur behöver inte följa någon.
+const GUIDES_QUERY = graphql(`
   query NewTourGuides {
     guides {
       id
-      name
+      title
     }
   }
-`
+`)
 
-const CreateTourMutation = gql<{ createTour: CreatedTour }, { input: CreateTourInput }>`
+const CREATE_TOUR = graphql(`
   mutation CreateTour($input: CreateTourInput!) {
     createTour(input: $input) {
       id
       title
     }
   }
-`
+`)
 
-const TITLE_MAX = 100
+type CreatedTour = CreateTourMutation['createTour']
+
+// Samma gränser som createTourSchema i api/src/lib/schemas.js.
+const TITLE_MAX = 120
 const NOTES_MAX = 2000
+const DISTANCE_MAX_KM = 1000
 
 const emit = defineEmits<{ created: [tour: CreatedTour] }>()
 
@@ -51,9 +39,9 @@ const {
   fetching: guidesFetching,
   error: guidesError,
   executeQuery: refetchGuides,
-} = useQuery({ query: GuidesQuery, variables: {} })
+} = useQuery({ query: GUIDES_QUERY })
 
-const { executeMutation: createTour, fetching: saving } = useMutation(CreateTourMutation)
+const { executeMutation: createTour, fetching: saving } = useMutation(CREATE_TOUR)
 
 const guides = computed(() => guidesData.value?.guides ?? [])
 
@@ -61,22 +49,22 @@ const guidePlaceholder = computed(() => {
   if (guidesFetching.value) return 'Hämtar guider…'
   if (guidesError.value) return 'Guiderna kunde inte hämtas'
   if (guides.value.length === 0) return 'Det finns inga guider'
-  return 'Välj guide'
+  return 'Ingen guide'
 })
 
 interface FormState {
   title: string
-  startsAt: string
+  startedAt: string
   // v-model på type="number" ger en tom sträng när fältet är tomt
-  durationMinutes: number | ''
+  distanceKm: number | ''
   guideId: string
   notes: string
 }
 
 const emptyForm = (): FormState => ({
   title: '',
-  startsAt: '',
-  durationMinutes: '',
+  startedAt: '',
+  distanceKm: '',
   guideId: '',
   notes: '',
 })
@@ -94,15 +82,14 @@ const validationErrors = computed(() => {
   if (!title) errors.title = 'Ange en titel.'
   else if (title.length > TITLE_MAX) errors.title = `Titeln får vara högst ${TITLE_MAX} tecken.`
 
-  if (Number.isNaN(new Date(form.startsAt).getTime())) {
-    errors.startsAt = 'Ange datum och klockslag.'
+  if (Number.isNaN(new Date(form.startedAt).getTime())) {
+    errors.startedAt = 'Ange datum och klockslag.'
   }
 
-  if (!Number.isInteger(form.durationMinutes) || Number(form.durationMinutes) < 1) {
-    errors.durationMinutes = 'Ange längden i hela minuter, minst 1.'
+  const km = Number(form.distanceKm)
+  if (!(km > 0 && km <= DISTANCE_MAX_KM)) {
+    errors.distanceKm = `Ange längden i kilometer, högst ${DISTANCE_MAX_KM}.`
   }
-
-  if (!form.guideId) errors.guideId = 'Välj en guide.'
 
   if (form.notes.length > NOTES_MAX) {
     errors.notes = `Anteckningarna får vara högst ${NOTES_MAX} tecken.`
@@ -145,9 +132,10 @@ async function onSubmit() {
     input: {
       title: form.title.trim(),
       // datetime-local saknar tidszon och tolkas som användarens lokala tid
-      startsAt: new Date(form.startsAt).toISOString(),
-      durationMinutes: Number(form.durationMinutes),
-      guideId: form.guideId,
+      startedAt: new Date(form.startedAt).toISOString(),
+      // formuläret visar km som resten av klienten, API:et lagrar hela meter
+      distanceM: Math.round(Number(form.distanceKm) * 1000),
+      guideId: form.guideId || null,
       notes: form.notes.trim() || null,
     },
   })
@@ -198,57 +186,49 @@ async function onSubmit() {
 
     <div class="row">
       <div class="field">
-        <label for="tour-starts-at">Starttid</label>
+        <label for="tour-started-at">Starttid</label>
         <input
-          id="tour-starts-at"
-          v-model="form.startsAt"
+          id="tour-started-at"
+          v-model="form.startedAt"
           type="datetime-local"
           required
           :disabled="saving"
-          :aria-invalid="!!errors.startsAt"
-          :aria-describedby="errors.startsAt ? 'tour-starts-at-error' : undefined"
+          :aria-invalid="!!errors.startedAt"
+          :aria-describedby="errors.startedAt ? 'tour-started-at-error' : undefined"
         />
-        <p v-if="errors.startsAt" id="tour-starts-at-error" class="error">
-          {{ errors.startsAt }}
+        <p v-if="errors.startedAt" id="tour-started-at-error" class="error">
+          {{ errors.startedAt }}
         </p>
       </div>
 
       <div class="field">
-        <label for="tour-duration">Längd (minuter)</label>
+        <label for="tour-distance">Längd (km)</label>
         <input
-          id="tour-duration"
-          v-model="form.durationMinutes"
+          id="tour-distance"
+          v-model="form.distanceKm"
           type="number"
-          inputmode="numeric"
-          min="1"
-          step="1"
+          inputmode="decimal"
+          min="0"
+          step="any"
           required
           :disabled="saving"
-          :aria-invalid="!!errors.durationMinutes"
-          :aria-describedby="errors.durationMinutes ? 'tour-duration-error' : undefined"
+          :aria-invalid="!!errors.distanceKm"
+          :aria-describedby="errors.distanceKm ? 'tour-distance-error' : undefined"
         />
-        <p v-if="errors.durationMinutes" id="tour-duration-error" class="error">
-          {{ errors.durationMinutes }}
+        <p v-if="errors.distanceKm" id="tour-distance-error" class="error">
+          {{ errors.distanceKm }}
         </p>
       </div>
     </div>
 
     <div class="field">
-      <label for="tour-guide">Guide</label>
-      <select
-        id="tour-guide"
-        v-model="form.guideId"
-        required
-        :disabled="saving"
-        :aria-invalid="!!errors.guideId"
-        :aria-describedby="errors.guideId ? 'tour-guide-error' : undefined"
-      >
-        <option value="" disabled>{{ guidePlaceholder }}</option>
+      <label for="tour-guide">Guide (valfritt)</label>
+      <select id="tour-guide" v-model="form.guideId" :disabled="saving">
+        <option value="">{{ guidePlaceholder }}</option>
         <option v-for="guide in guides" :key="guide.id" :value="guide.id">
-          {{ guide.name }}
+          {{ guide.title }}
         </option>
       </select>
-      <p v-if="errors.guideId" id="tour-guide-error" class="error">{{ errors.guideId }}</p>
       <p v-if="guidesError" class="error" role="alert">
         Guiderna kunde inte hämtas.
         <button type="button" @click="refetchGuides({ requestPolicy: 'network-only' })">
