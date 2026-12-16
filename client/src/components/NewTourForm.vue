@@ -174,7 +174,6 @@ async function onSubmit() {
         type="text"
         required
         autocomplete="off"
-        :disabled="saving"
         :aria-invalid="!!errors.title"
         :aria-describedby="errors.title ? 'tour-title-error' : undefined"
       />
@@ -189,7 +188,6 @@ async function onSubmit() {
           v-model="form.startedAt"
           type="datetime-local"
           required
-          :disabled="saving"
           :aria-invalid="!!errors.startedAt"
           :aria-describedby="errors.startedAt ? 'tour-started-at-error' : undefined"
         />
@@ -208,7 +206,6 @@ async function onSubmit() {
           min="0"
           step="any"
           required
-          :disabled="saving"
           :aria-invalid="!!errors.distanceKm"
           :aria-describedby="errors.distanceKm ? 'tour-distance-error' : undefined"
         />
@@ -220,7 +217,7 @@ async function onSubmit() {
 
     <div class="field">
       <label for="tour-guide">Guide (valfritt)</label>
-      <select id="tour-guide" v-model="form.guideId" :disabled="saving">
+      <select id="tour-guide" v-model="form.guideId">
         <option value="">{{ guidePlaceholder }}</option>
         <option v-for="guide in guides" :key="guide.id" :value="guide.id">
           {{ guide.title }}
@@ -240,7 +237,6 @@ async function onSubmit() {
         id="tour-notes"
         v-model="form.notes"
         rows="4"
-        :disabled="saving"
         :aria-invalid="!!errors.notes"
         :aria-describedby="errors.notes ? 'tour-notes-error' : undefined"
       />
@@ -250,7 +246,9 @@ async function onSubmit() {
     <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
 
     <div class="actions">
-      <button type="submit" class="button-green" :disabled="saving">
+      <!-- aria-disabled, inte disabled: en knapp som blir disabled tappar fokus, och efter ett fel
+           gör Enter ingenting när man vill försöka igen. onSubmit stoppar dubbla klick. -->
+      <button type="submit" class="button-green" :aria-disabled="saving">
         {{ saving ? 'Sparar…' : 'Spara tur' }}
       </button>
       <!-- Ligger alltid i DOM:en så att skärmläsare läser upp ändringen. -->
@@ -342,7 +340,7 @@ async function onSubmit() {
   cursor: pointer;
 }
 
-.button-green:disabled {
+.button-green[aria-disabled='true'] {
   opacity: 0.6;
   cursor: not-allowed;
 }
