@@ -42,10 +42,30 @@ Nyckeln hör till kursens konto, inte vårt. Vilka inställningar kontot har fö
 
 *En Vue-komponent i ert Utpost som en språkmodell skrev först och ni sedan gjorde till er egen.*
 
+[`NewTourForm.vue`](../client/src/components/NewTourForm.vue) på `/turer/ny`: formuläret där en inloggad användare registrerar en tur. Mutationen `createTour` har funnits i API:et sedan M4, men klienten har aldrig haft något sätt att använda den.
+
+**Prompten, ordagrant:**
+
+> Skriv en Vue-komponent för Utpost där en inloggad användare kan registrera en ny tur: titel, starttid, längd, guide och anteckningar. Klienten är Vue 3 med TypeScript och hämtar data med urql mot ett GraphQL-API.
+
+**Vad modellen fick se av repot:** ingenting. Claude Opus kördes i Claude Code som en ny agent utan vår konversation, med tillägget att den inte fick läsa filer, söka eller köra kommandon, och att den fick anta det den inte visste. Den sparade filen och gjorde inget annat.
+
 | | |
 |---|---|
-| Prompten | |
-| Commiten med den genererade koden, orörd | |
-| PR:en med anpassningarna | |
-| Det vi ändrade, och varför (tre saker räcker) | |
-| Det modellen gissade som inte stämde med vårt repo | |
+| Commiten med den genererade koden, orörd | [`149ed80`](https://github.com/Snudde/utpost/commit/149ed80e284b28467d466a8f891ac55ec87c1b21) |
+| PR:en med anpassningarna | *länkas när PR:en är öppnad* |
+| Se skillnaden | `git diff 149ed80 HEAD -- client/src/components/NewTourForm.vue` |
+
+**Det vi ändrade, och varför:**
+
+| Ändring | Frågan den svarar på | Varför |
+|---|---|---|
+| `startsAt`, `durationMinutes` och `guide.name` blev `startedAt`, `distanceM` och `guide.title`. Frågorna går genom `graphql()` och codegen i stället för egna interface. | Datan | Fälten fanns inte i schemat. Codegen stoppade bara `name`. De två andra låg i ett interface som modellen skrivit själv, så typkontrollen hade godkänt dem och felet hade synts först när någon sparade en tur. |
+| urql-klienten skickar med token (`client/src/urql.ts`). | Säkerheten | Modellen antog att inloggningen redan följde med. Det gjorde den bara i REST-anropen, så `createTour` hade svarat `UNAUTHENTICATED` för alla. Felet fanns i vår kod, inte i modellens. |
+| Knappen får `aria-disabled` medan turen sparas, och fälten stängs inte av. | Tangentbordet | Modellen satte `disabled` på allt. Ett element som blir `disabled` tappar fokus. Efter ett fel hade Enter inte gjort någonting för den som vill försöka igen, och en skärmläsare hade tappat sin plats. Vi provade det i Edge. |
+| Guiden är valfri, och går listan inte att hämta kan turen sparas ändå. | Tillstånden | Modellen krävde en guide. Då hade ett fel i guidelistan stoppat hela formuläret. |
+| Egen route med `requiresAuth`, och samma kort och knapp som inloggningen. | Formen | Komponenten var inte inkopplad någonstans, och felrött på mörk bakgrund gick inte att läsa i mörkt läge. |
+
+**Det modellen gissade som inte stämde med vårt repo:** att "längd" är tid i minuter (hos oss är det sträcka i meter), att en guide är en person med ett namn (hos oss är det en led med en titel), att titeln får vara högst 100 tecken (API:et säger 120) och att token redan skickades med. Alla fyra såg lika säkra ut som det som stämde.
+
+**Det vi behöll:** felmeddelandena per fält, att fokus flyttas till första felet och att bekräftelsen läses upp av skärmläsare.
