@@ -81,6 +81,26 @@ describe('A01 – användarnas uppgifter', () => {
     expect(res.status).toBe(404);
     expect(await res.text()).not.toContain('password_hash');
   });
+
+  it('GET /api/users utan token ger 401', async () => {
+    const res = await api('/api/users');
+    expect(res.status).toBe(401);
+  });
+
+  it('en medlem får inte läsa användarlistan (403)', async () => {
+    const member = (await pool.query("select id, email, role from users where role = 'member' limit 1")).rows[0];
+    const res = await api('/api/users', { token: sign(member) });
+    expect(res.status).toBe(403);
+  });
+
+  it('en redaktör får användarlistan, utan password_hash', async () => {
+    const editor = (await pool.query("select id, email, role from users where role = 'editor' limit 1")).rows[0];
+    const res = await api('/api/users', { token: sign(editor) });
+    expect(res.status).toBe(200);
+    const svar = await res.json();
+    expect(svar.length).toBeGreaterThan(0);
+    expect(JSON.stringify(svar)).not.toContain('password_hash');
+  });
 });
 
 describe('A01 Broken Access Control – vems tur är det?', () => {
