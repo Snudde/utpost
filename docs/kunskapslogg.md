@@ -29,16 +29,15 @@ Cloud 3 och 10: Tillsammans i gruppen byggde vi en pipeline från grunden där v
 Jag flyttade in Vue-klienten som ett eget workspace (`client/`), rensade bort startkoden och lade till ett script i root-`package.json` som startar API och klient samtidigt. Jag fixade lint- och prettierfel så att pipelinen gick igenom, och byggde `TourDetailsView` med routes och en egen Header-komponent.
 
 ### Kvar att förstå
-Jag vill förstå Pinia bättre på djupet, och även hur man bygger en mer robust pipeline.
-
+Pipelinen gick till slut igenom, men jag rättade lint- och prettierfelen ett i taget utan att riktigt förstå varför reglerna slog till. Nästa steg är att läsa på om hur ESLint- och Prettier-konfigurationen hänger ihop. Pinia har jag hittills mest sett i genomgångar, så jag vill använda en store i en egen vy.
 
 ## Vecka 40 – TypeScript genom stacken och kvalitetssäkring
 **Kursmål:** Fullstack 3 och 12, Cloud 5 och 6
 
 ### Vad jag förstått
-Fullstack 3 och 12: Mycket repetition av TypeScript, där vi lade gemensamma typer i `/shared` som används av både backend och frontend. Jag har fått bättre koll på hur man skapar en store och varför man använder Pinia. Jag har också lärt mig om olika sorters tester – enhetstester, komponenttester och end-to-end – och hur de hänger ihop i testpyramiden.
+Fullstack 3 och 12: Att skriva tester själv gjorde testpyramiden mycket tydligare för mig. Med vitest och supertest skrev jag API-tester, och för att det skulle gå behövde `app` exporteras separat från själva serverstarten. Det var en bra lärdom om att skriva kod som går att testa. Jag skrev också enhetstester för kantfall i `elevationGain` och komponenttester för `GuideDetail`. För skuld #3 skrev jag först ett regressionstest som failade och fixade sedan koden så att testet gick igenom, och då förstod jag poängen med att låta testet bevisa buggen först.
 
-Cloud 5 och 6: Jag förstår pipelines bättre nu och hur man lägger till typecheck som ett eget jobb.
+Cloud 5 och 6: Jag lade till typecheck i pipelinen och gjorde så att den failar om inga tester hittas, så att ett tomt teststeg inte kan bli grönt av misstag.
 
 ### Var det syns i mitt arbete
 **Branches jag jobbat i:** "import-errors", "adding-tests", "ci-typecheck", "testing-document", "debt-3-delete-auth"
@@ -80,4 +79,4 @@ Cloud 3, 4 och 10: Jag har lärt mig hur man gör images mindre med multi-stage 
 Jag flyttade GraphQL-installationen till `api`-mappen och skrev första versionen av dokumentet om API-stil.
 
 ### Kvar att förstå
-Jag vill förstå GraphQL bättre i praktiken, till exempel hur man skriver resolvers och mutationer. Jag vill också lära mig hur man bygger ett stabilt GraphQL-API och hur man löser N+1-problemet.
+När jag flyttade GraphQL in i `api`-mappen märkte jag att jag inte har en tydlig bild av när något ska vara REST och när det ska vara GraphQL i vårt API. Det vill jag reda ut. Jag vill också hitta ett sätt att hålla dokumentet om API-stil uppdaterat när schemat ändras, så att det inte blir inaktuellt.
