@@ -1,7 +1,7 @@
 # Utpost-klienten (Vue), multi-stage (M4). Byggs från repots ROT, som api/Dockerfile.
 #
 # Steg 1 – build: Node och alla node_modules, bara för att köra vite build.
-FROM node:22-alpine AS build
+FROM public.ecr.aws/docker/library/node:22-alpine AS build
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ RUN npm run build --workspace=client
 
 # Steg 2 – det som blir imagen: nginx och de färdiga filerna. Inget Node, inga node_modules,
 # ingen källkod. Allt från steg 1 som inte kopieras hit kastas.
-FROM nginx:1.27-alpine
+FROM public.ecr.aws/docker/library/nginx:1.27-alpine
 
 COPY client/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY client/security-headers.conf /etc/nginx/security-headers.conf

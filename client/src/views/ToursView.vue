@@ -30,6 +30,7 @@ const { data, error } = useQuery({ query: TOURS_QUERY })
 
 <template>
   <h1 class="green">Turer</h1>
+  <p><RouterLink to="/turer/ny">Registrera ny tur</RouterLink></p>
   <p v-if="error" role="alert">Kunde inte hämta turer: {{ error }}</p>
   <p v-else-if="!data">Laddar turer...</p>
   <table v-else class="tours">
