@@ -33,12 +33,12 @@ authRouter.post(
   '/register',
   validate(registerSchema),
   wrap(async (req: Request, res: Response) => {
-    const { email, password, displayName, role = 'member' } = req.body;
+    const { email, password, displayName } = req.body;
     const exists = await pool.query('select 1 from users where email = $1', [email]);
     if (exists.rows[0]) return res.status(409).json({ error: 'e-postadressen används redan' });
     const result = await pool.query(
-      'insert into users (email, password_hash, display_name, role) values ($1,$2,$3,$4) returning *',
-      [email, await hashPassword(password), displayName, role],
+      "insert into users (email, password_hash, display_name, role) values ($1,$2,$3,'member') returning *",
+      [email, await hashPassword(password), displayName],
     );
     res.status(201).json({ token: sign(result.rows[0]), user: publicUser(result.rows[0]) });
   }),

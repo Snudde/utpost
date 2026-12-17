@@ -73,6 +73,22 @@ describe('A07 Authentication Failures – inloggningen', () => {
     expect(svar.error).toBe('ogiltig indata');
     expect(svar.issues[0].path).toBe('password');
   });
+
+  it('den som registrerar sig blir alltid member, även om anropet ber om editor', async () => {
+    const email = 'vill.bli.editor@example.com';
+    try {
+      const res = await api('/api/auth/register', {
+        method: 'POST',
+        body: { email, password: 'hemligt123', displayName: 'Ny', role: 'editor' },
+      });
+      expect(res.status).toBe(201);
+      expect((await res.json()).user.role).toBe('member');
+      const { rows } = await pool.query('select role from users where email = $1', [email]);
+      expect(rows[0].role).toBe('member');
+    } finally {
+      await pool.query('delete from users where email = $1', [email]);
+    }
+  });
 });
 
 describe('A01 – användarnas uppgifter', () => {

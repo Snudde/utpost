@@ -14,8 +14,7 @@ export const registerSchema = z.object({
   email: z.email().max(254),
   password: z.string().min(8, 'minst 8 tecken').max(200),
   displayName: z.string().trim().min(1).max(80),
-  // Redaktionen skapar sina egna konton via samma formulär och kryssar i "redaktör".
-  role: z.enum(['member', 'editor']).optional(),
+  // Ingen role: den som registrerar sig är alltid member. En redaktör läggs in i databasen (se seed.js).
 });
 
 export const createTourSchema = z.object({
