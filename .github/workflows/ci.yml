@@ -25,6 +25,23 @@ jobs:
       - run: npm run typecheck   # M2: vue-tsc i client/ och tsc i api/ – kontraktet kontrolleras innan testerna körs
       - run: npm test
 
+  # VG: actionlint lintar alla filer i .github/workflows och kör shellcheck på run:-blocken. Deployjobben kör
+  # bara på main – utan det här jobbet syns ett fel i deras skript först efter merge.
+  workflow-lint:
+    name: Workflow-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Skriptet hämtas från taggen v1.7.12, inte från main som i dokumentationen – main kan ändras när som helst.
+      # 1.7.12 sist är versionen på binären: utan den tar skriptet sitt förval, som i den här taggen är 1.7.11.
+      # Inte Docker-imagen: den ligger på Docker Hub, som svarade 429 (se M11 i jobbet integration).
+      - name: Hämta actionlint
+        id: get_actionlint
+        run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+      # shellcheck finns redan på runnern (ubuntu-latest) och hittas av actionlint – inget att installera.
+      - name: Kontrollera workflow-filerna
+        run: ${{ steps.get_actionlint.outputs.executable }} -color
+
        # M5: integrationstester mot GraphQL-servern med riktig databas. Postgres och Mongo startas som
   # services bredvid jobbet – samma images som i compose.yaml – och nås på localhost.
   
