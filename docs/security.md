@@ -45,7 +45,7 @@ Varje lagat hål har ett test som var rött utan fixen. I [PR #80](https://githu
 
 Valideringen sitter centralt i `api/src/lib/schemas.js` och tillämpas konsekvent före rutt-logiken i API-routerna med hjälp av middleware-funktionen `validate(schema)` (`api/src/lib/validate.js`). Vi använder **Zod**-scheman för att validera indata (bodies och query/params):
 - `loginSchema`: giltig e-postadress, lösenord 1–200 tecken.
-- `registerSchema`: e-postadress, lösenord minst 8 tecken, displayName 1–80 tecken, roll (`member` eller `editor`).
+- `registerSchema`: e-postadress, lösenord minst 8 tecken, displayName 1–80 tecken. Rollen går inte att välja: alla nya konton blir `member`.
 - `createTourSchema`: titel 1–120 tecken, startedAt (ISO-8601), distanceM (0–1 000 000 meter).
 - `updateTourSchema`: titel och/eller anteckningar.
 - `photoUploadSchema`: tourId (positivt heltal), filnamn, bredd/höjd 1–20 000 px (samt tak på 50 MP i routern).

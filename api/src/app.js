@@ -63,7 +63,7 @@ app.use((err, req, res, next) => {
   }
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'ogiltig JSON' });
   if (err.type === 'entity.too.large') return res.status(413).json({ error: 'för stor request' });
-  console.error(`${req.method} ${req.originalUrl}: ${err.message}`);
-  // stack med i svaret tills loggarna i Azure går att söka i – då slipper vi gissa vad som hände.
-  res.status(500).json({ error: 'internt fel', stack: err.stack });
+  // Stacken hör hemma i loggen. I svaret visar den filer och sökvägar för vem som helst.
+  console.error(`${req.method} ${req.originalUrl}: ${err.stack ?? err}`);
+  res.status(500).json({ error: 'internt fel' });
 });

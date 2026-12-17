@@ -7,26 +7,8 @@ import { createTourSchema, updateTourSchema, idParam } from '../lib/schemas.js';
 
 export const toursRouter = Router();
 
-toursRouter.get(
-  '/',
-  wrap(async (req, res) => {
-    const tours = await pool.query('select * from tours order by started_at desc limit 50');
-
-    const out = [];
-    for (const tour of tours.rows) {
-      const user = await pool.query('select * from users where id = $1', [tour.user_id]);
-      const guide = tour.guide_id
-        ? await pool.query('select * from guides where id = $1', [tour.guide_id])
-        : { rows: [] };
-      const photos = await pool.query('select * from photos where tour_id = $1', [tour.id]);
-      const logs = await pool.query('select * from tour_logs where tour_id = $1 order by recorded_at', [tour.id]);
-      out.push({ ...tour, user: user.rows[0], guide: guide.rows[0] || null, photos: photos.rows, logs: logs.rows });
-    }
-
-    res.json(out);
-  }),
-);
-
+// Ingen GET / här: turlistan hämtas med GraphQL (tours), som bara lämnar ut det schemat tillåter.
+// Den gamla REST-listan skickade hela användarraden, med e-post och password_hash, utan inloggning.
 toursRouter.get(
   '/latest',
   wrap(async (req, res) => {
