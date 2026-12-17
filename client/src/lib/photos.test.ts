@@ -4,13 +4,15 @@ import { readImageDimensions } from './photos'
 // nginx sätter CSP:n img-src 'self' data: (client/security-headers.conf). En <img> med en blob-URL
 // stoppas därför i molnet, fast den fungerar i vite. Måtten måste läsas utan blob-URL.
 describe('readImageDimensions', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
 
   const file = new File(['pixels'], 'fjall.jpg', { type: 'image/jpeg' })
 
   it('läser måtten utan att skapa en blob-URL, som CSP:n stoppar', async () => {
-    const createObjectURL = vi.fn(() => 'blob:test')
-    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }) // finns inte i jsdom
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test')
     const close = vi.fn()
     vi.stubGlobal(
       'createImageBitmap',
