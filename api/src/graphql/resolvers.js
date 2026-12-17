@@ -1,4 +1,5 @@
 import { GraphQLError } from 'graphql';
+import { createTourSchema } from '../lib/schemas.js';
 
 // En resolver är en funktion per fält: (parent, args, context) => värdet.
 // Saknas en resolver läser GraphQL egenskapen med samma namn på parent – därför behöver
@@ -35,10 +36,21 @@ export const resolvers = {
       if (!user) {
         throw new GraphQLError('Du måste vara inloggad', { extensions: { code: 'UNAUTHENTICATED' } });
       }
+      // Samma schema som POST /api/tours: GraphQL kontrollerar typerna men inte gränserna.
+      const parsed = createTourSchema.safeParse(input);
+      if (!parsed.success) {
+        throw new GraphQLError('ogiltig indata', {
+          extensions: {
+            code: 'BAD_USER_INPUT',
+            issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+          },
+        });
+      }
+      const { title, guideId, startedAt, distanceM, notes } = parsed.data;
       const result = await query(
         `insert into tours (user_id, guide_id, title, started_at, distance_m, notes)
          values ($1,$2,$3,$4,$5,$6) returning *`,
-        [user.id, input.guideId ?? null, input.title, input.startedAt, input.distanceM, input.notes ?? null],
+        [user.id, guideId ?? null, title, startedAt, distanceM, notes ?? null],
       );
       return result.rows[0];
     },

@@ -98,6 +98,30 @@ describe('GraphQL-API:et mot riktig databas', () => {
     await pool.query('delete from tours where id = $1', [data.createTour.id]);
   });
 
+  it('createTour har samma gränser som REST: negativ längd nekas och inget sparas', async () => {
+    const user = (await pool.query('select id, email, role from users where id = 1')).rows[0];
+    const title = 'Ogiltig testtur';
+    try {
+      const { data, errors } = await graphql(
+        /* GraphQL */ `
+          mutation NyTur($input: CreateTourInput!) {
+            createTour(input: $input) {
+              id
+            }
+          }
+        `,
+        { variables: { input: { title, startedAt: '2026-10-23T09:00:00Z', distanceM: -1 } }, token: sign(user) },
+      );
+      expect(data).toBeNull();
+      expect(errors[0].extensions.code).toBe('BAD_USER_INPUT');
+      expect(errors[0].extensions.issues[0].path).toBe('distanceM');
+      const { rows } = await pool.query('select id from tours where title = $1', [title]);
+      expect(rows).toHaveLength(0);
+    } finally {
+      await pool.query('delete from tours where title = $1', [title]);
+    }
+  });
+
   it('mätpunkterna kommer från MongoDB och är lika många som i Postgres', async () => {
     const { rows } = await pool.query('select count(*)::int as n from tour_logs where tour_id = 1');
     const { data, errors, extensions } = await graphql(/* GraphQL */ `
