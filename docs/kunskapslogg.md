@@ -101,3 +101,127 @@ Cloud 3, 4 och 10: Inget eget PR den här veckan, men mob-kodade i brancherna "d
 ### Kvar att förstå
 
 När jag flyttade GraphQL till `api`-mappen insåg jag att jag fortfarande är osäker på när vi bör använda REST respektive GraphQL i vårt API. Det vill jag förstå bättre.
+
+## Vecka 43 – GraphQL i klienten
+
+**Kursmål:** Fri post
+
+### Vad jag förstått
+
+Tidigare trodde jag att GraphQL i klienten mest handlade om att skicka queries i stället för att anropa REST-URL:er. När jag kopplade in urql och codegen insåg jag att den stora fördelen är typerna. Codegen läser schemat och mina queries och genererar TypeScript-typer för svaren.
+
+På serversidan lade jag till DataLoader och mätte antalet databasfrågor. Då blev N+1-problemet tydligt. Utan DataLoader gjordes en fråga per tur i listan i stället för en samlad fråga.
+
+### Var det syns i mitt arbete
+
+PR #66: DataLoader i `api/src/graphql/loaders.js` och mätningen av frågor i `README.md`.
+
+PR #68: urql och codegen i klienten (`client/codegen.ts`, `client/src/urql.ts` och genererade typer i `client/src/gql/`). Även nya testhjälpare i `client/src/test-urql.ts`.
+
+PR #70: Turlistan i `ToursView.vue` flyttad till urql, med tester i `ToursView.test.ts`.
+
+### Kvar att förstå
+
+Jag vill förstå bättre hur urql:s cache fungerar och när den hämtar om data, till exempel efter en mutation.
+
+## Vecka 44 – Hosting och moln
+
+**Kursmål:** Cloud 1
+
+### Vad jag förstått
+
+Cloud 1: Jag trodde tidigare att hosting mest handlade om att välja molnleverantör. Nu förstår jag att det också handlar om hur mycket man själv behöver ansvara för.
+
+Med Azure Container Apps sköter Azure servrar, OS och skalning. Vi ansvarar däremot själva för Postgres och MongoDB, som körs som sidecar-containrar utan backup eller volymer. Att appen kan skala till noll gör staging nästan gratis, men innebär också att en kallstart seedar en tom databas.
+
+Jag förstår även varför pipelinen använder OIDC för att logga in i Azure i stället för ett sparat lösenord.
+
+### Var det syns i mitt arbete
+
+Cloud 1: PR #73, `docs/decisions/hosting.md` med jämförelsen av olika alternativ. Jag tog även bort den gamla React-klienten `web/` och flyttade profilsidan till `client/src/views/ProfileView.vue`.
+
+PR #72: Ett steg i `.github/workflows/ci.yml` som hämtar staging-URL:en från Azure om `AZURE_URL` saknas. Det gör att smoke-testet inte körs mot en tom adress.
+
+### Kvar att förstå
+
+Jag vill förstå vad det skulle kosta och kräva att köra databaserna som managed-tjänster i stället för sidecars.
+
+## Vecka 45 – Serverless
+
+**Kursmål:** Cloud 2
+
+### Vad jag förstått
+
+Cloud 2: Bildbearbetningen låg tidigare direkt i API:ets request-tråd. När flera bilder laddades upp samtidigt fick även `/api/health` vänta.
+
+Genom att flytta bildbearbetningen till en Azure Function kan arbetet skalas separat. API:et kan då fortsätta svara snabbt. Mätningen i `serverless.md` visar att uppladdningen tar längre tid, men att health-anropen gick från cirka 700 ms till under 10 ms.
+
+Det blev en bra påminnelse om att serverless innebär avvägningar och inte alltid är snabbare.
+
+### Var det syns i mitt arbete
+
+Cloud 2: Inget eget PR den här veckan, men jag mob-kodade med Benjamin i M7-brancherna "azure-function", "upload-image-azure" och "m7-implementations".
+
+PR #74: Funktionen `process-image` i `functions/src/process-image.js`, bildkoden i `functions/src/image.js`, infra i `infra/azure/skapa-funktion.sh` och mätskriptet `scripts/mat-upload.mjs`.
+
+PR #75: Deploy-jobbet för funktionen i `.github/workflows/ci.yml`.
+
+PR #76: `api/src/routes/photos.js` som anropar funktionen, uppladdningen i `client/src/views/ToursDetailView.vue` och mätningen före och efter i `docs/decisions/serverless.md`.
+
+### Kvar att förstå
+
+Jag vill förstå hur kallstarter i Flex Consumption påverkar svarstiderna i praktiken.
+
+## Vecka 46 – OWASP
+
+**Kursmål:** Fullstack 8
+
+### Vad jag förstått
+
+Fullstack 8: Det viktigaste jag tog med mig är att säkerhetskontroller måste göras på servern. Det räcker inte att klientens router döljer en sida, eftersom API:et fortfarande kan anropas direkt.
+
+Jag lärde mig också vikten av att testa att en säkerhetsfix faktiskt fungerar. Vi tog bort tre fixar: SQL injection i sökningen, saknad ägarkontroll på PATCH och saknad id-validering. Då blev testerna röda. När vi lade tillbaka fixarna blev de gröna igen.
+
+### Var det syns i mitt arbete
+
+Fullstack 8: PR #77, inloggning och skyddade routes i klienten (`client/src/stores/auth.ts`, `client/src/router/index.js`) med tillhörande tester.
+
+PR #80: Röda och gröna testkörningar för A05, A01 och A10 i `api/src/routes/guides.ts` och `api/src/routes/tours.js`, dokumenterade i `docs/security.md`.
+
+### Kvar att förstå
+
+Jag vill bli bättre på att hitta behörighetsbrister som våra befintliga tester inte fångar.
+
+## Vecka 47 – Headless CMS
+
+**Kursmål:** Fullstack 9
+
+### Vad jag förstått
+
+Fullstack 9: Ett headless CMS gör att redaktionen kan uppdatera guider och notiser utan att en utvecklare behöver göra en deploy. Innehållet hämtas via ett API i stället för att lagras som HTML i databasen.
+
+Vi valde Contentful framför Strapi eftersom det inte kräver någon egen drift. Nackdelen är att innehållsmodellen inte ligger som kod i repot.
+
+Jag lärde mig också hur en webhook med en hemlighet kan tömma cachen när nytt innehåll publiceras. Genom att skriva testerna först och se dem bli röda fick jag en tydligare bild av vad routen behövde göra.
+
+### Var det syns i mitt arbete
+
+Fullstack 9: PR #81, CMS-delen från labben in i repot (`client/src/components/RichText.vue`, `NoticeList.vue` och `scripts/cms-setup.mjs`).
+
+PR #83: Fyra webhook-tester i `api/src/routes/cms.test.js`, som var röda innan routen implementerades.
+
+PR #84: `docs/decisions/cms.md` med jämförelsen mellan Contentful och Strapi samt innehållsmodellen.
+
+PR #85: Fasta guider i `api/src/db/seed.js` så att staging matchar innehållet i Contentful, samt `scripts/cms-rensa-guider.mjs`.
+
+### Kvar att förstå
+
+Jag vill lära mig mer om hur man hanterar utkast och förhandsvisning via preview-API:et på ett säkert sätt i klienten.
+
+## Vecka 48 – Rendering, prestanda och struktur
+
+**Kursmål:** Fullstack 6 och 7
+
+### Vad jag förstått
+
+Fullstack 6: Vår app är en SPA med CSR. Det innebär att nginx skickar samma tomma `index.html` för alla sidor och att innehållet ritas upp först
