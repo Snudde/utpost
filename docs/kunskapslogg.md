@@ -30,3 +30,20 @@ Jag flyttade in Vue-klienten som ett eget workspace (`client/`), rensade bort st
 
 ### Kvar att förstå
 Jag vill förstå Pinia bättre på djupet, och även hur man bygger en mer robust pipeline.
+
+
+## Vecka 40 – TypeScript genom stacken och kvalitetssäkring
+**Kursmål:** Fullstack 3 och 12, Cloud 5 och 6
+
+### Vad jag förstått
+Fullstack 3 och 12: Mycket repetition av TypeScript, där vi lade gemensamma typer i `/shared` som används av både backend och frontend. Jag har fått bättre koll på hur man skapar en store och varför man använder Pinia. Jag har också lärt mig om olika sorters tester – enhetstester, komponenttester och end-to-end – och hur de hänger ihop i testpyramiden.
+
+Cloud 5 och 6: Jag förstår pipelines bättre nu och hur man lägger till typecheck som ett eget jobb.
+
+### Var det syns i mitt arbete
+**Branches jag jobbat i:** "import-errors", "adding-tests", "ci-typecheck", "testing-document", "debt-3-delete-auth"
+
+Jag rättade importfel efter TypeScript-omvandlingen och lade till tester för kantfall i `elevationGain` och komponenttester för `GuideDetail`. Jag lade in typecheck som ett jobb i pipelinen, skrev första versionen av testdokumentet och åtgärdade skuld #3 med ett regressionstest som först failade (DELETE utan inloggning) och sedan en fix.
+
+### Kvar att förstå
+Jag vill bli säkrare på typer, särskilt hur de används i backend. Jag vill också förstå hur en store kan användas i fler olika situationer, och lära mig mer om regressionstester.
