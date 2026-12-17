@@ -71,7 +71,7 @@ Ingen känd brist är kritisk. Hela listan, med skälet till att var och en inte
 | En token går inte att återkalla, och en omladdning loggar ut | Refresh-token i en httpOnly-cookie saknas |
 | Opublicerade guider syns i listan | 5 av 40 guider i testdatan går att läsa fast de inte är publicerade |
 | Nya turer skrivs bara till Postgres | MongoDB fylls bara av migreringen |
-| AI-granskningen är inte utvärderad (M11) | Vi vet inte hur ofta den har rätt. Nyckeln vi fick fungerar inte |
+| AI-granskningen är bara bedömd på fyra punkter (M11) | Två var träffar. Det är för få för att säga hur ofta den har rätt |
 
 Strax före `M12` stängde vi fyra säkerhetshål i [#93](https://github.com/Snudde/utpost/pull/93): två REST-vägar som lämnade ut personuppgifter, en registrering där vem som helst kunde bli redaktör och felsvar som visade filer på servern.
 

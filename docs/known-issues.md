@@ -27,7 +27,7 @@ En brist är **kritisk** om appen inte går att nå, inloggningen inte fungerar,
 | 12 | `semver` har en känd sårbarhet, nivå medel | Ett specialgjort versionsnummer kan låsa processen | Paketet kommer med `jsonwebtoken` och jämför bara Nodes eget versionsnummer, aldrig något en användare skickar |
 | 13 | En ny redaktör går bara att lägga till i databasen | Vi måste göra det för hand | Det finns en redaktör från start. Registreringen ger alltid rollen member |
 | 14 | Jobben Säkerhet och Prestanda är inte krav för merge | En PR kan mergas fast de är röda | De körs på varje PR och syns där. Den som godkänner kontrollerar dem |
-| 15 | AI-granskningen är inte utvärderad (M11) | Vi vet inte hur ofta den har rätt | Den ger bara förslag och kan inte stoppa en merge. Nyckeln vi fick fungerar inte ([`ai-in-pipeline.md`](ai-in-pipeline.md)) |
+| 15 | AI-granskningen är bara bedömd på fyra punkter (M11) | Vi vet inte hur ofta den har rätt | Den ger bara förslag och kan inte stoppa en merge ([`ai-in-pipeline.md`](ai-in-pipeline.md)) |
 
 ## Lagat inför v1.0
 
