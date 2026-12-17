@@ -108,13 +108,13 @@ När jag flyttade GraphQL till `api`-mappen insåg jag att jag fortfarande är o
 
 ### Vad jag förstått
 
-Tidigare trodde jag att GraphQL i klienten mest handlade om att skicka queries i stället för att anropa REST-URL:er. När jag kopplade in urql och codegen insåg jag att den stora fördelen är typerna. Codegen läser schemat och mina queries och genererar TypeScript-typer för svaren.
+Tidigare trodde jag att GraphQL i klienten mest handlade om att skicka queries i stället för att anropa REST-URL:er. När jag kopplade in urql och codegen insåg jag att en stor fördel är de genererade typerna. Codegen läser schemat och mina queries och skapar TypeScript-typer för svaren.
 
 På serversidan lade jag till DataLoader och mätte antalet databasfrågor. Då blev N+1-problemet tydligt. Utan DataLoader gjordes en fråga per tur i listan i stället för en samlad fråga.
 
 ### Var det syns i mitt arbete
 
-PR #66: DataLoader i `api/src/graphql/loaders.js` och mätningen av frågor i `README.md`.
+PR #66: DataLoader i `api/src/graphql/loaders.js` och mätningen av frågor i `README.md`. Turlistan gick från 139 databasfrågor till 4, vilket även dokumenteras i `docs/rapport.md` under skuld 8.
 
 PR #68: urql och codegen i klienten (`client/codegen.ts`, `client/src/urql.ts` och genererade typer i `client/src/gql/`). Även nya testhjälpare i `client/src/test-urql.ts`.
 
@@ -130,9 +130,9 @@ Jag vill förstå bättre hur urql:s cache fungerar och när den hämtar om data
 
 ### Vad jag förstått
 
-Cloud 1: Jag trodde tidigare att hosting mest handlade om att välja molnleverantör. Nu förstår jag att det också handlar om hur mycket man själv behöver ansvara för.
+Cloud 1: Jag trodde tidigare att hosting mest handlade om att välja molnleverantör. Nu förstår jag bättre hur mycket ansvar man själv behöver ta beroende på lösning.
 
-Med Azure Container Apps sköter Azure servrar, OS och skalning. Vi ansvarar däremot själva för Postgres och MongoDB, som körs som sidecar-containrar utan backup eller volymer. Att appen kan skala till noll gör staging nästan gratis, men innebär också att en kallstart seedar en tom databas.
+Med Azure Container Apps sköter Azure servrar, OS och skalning. Vi ansvarar själva för Postgres och MongoDB, som körs som sidecar-containrar utan backup eller volymer. Att appen kan skala till noll gör staging nästan gratis, men innebär också att en kallstart seedar en tom databas.
 
 Jag förstår även varför pipelinen använder OIDC för att logga in i Azure i stället för ett sparat lösenord.
 
@@ -144,7 +144,7 @@ PR #72: Ett steg i `.github/workflows/ci.yml` som hämtar staging-URL:en från A
 
 ### Kvar att förstå
 
-Jag vill förstå vad det skulle kosta och kräva att köra databaserna som managed-tjänster i stället för sidecars.
+Jag vill förstå vad det skulle innebära att köra databaserna som managed-tjänster i stället för sidecars, både kostnadsmässigt och tekniskt.
 
 ## Vecka 45 – Serverless
 
@@ -154,9 +154,9 @@ Jag vill förstå vad det skulle kosta och kräva att köra databaserna som mana
 
 Cloud 2: Bildbearbetningen låg tidigare direkt i API:ets request-tråd. När flera bilder laddades upp samtidigt fick även `/api/health` vänta.
 
-Genom att flytta bildbearbetningen till en Azure Function kan arbetet skalas separat. API:et kan då fortsätta svara snabbt. Mätningen i `serverless.md` visar att uppladdningen tar längre tid, men att health-anropen gick från cirka 700 ms till under 10 ms.
+Genom att flytta bildbearbetningen till en Azure Function kan arbetet skalas separat, samtidigt som API:et fortsätter svara snabbt. Mätningen i `serverless.md` visar att uppladdningen tar längre tid, men att health-anropen gick från cirka 700 ms till under 10 ms.
 
-Det blev en bra påminnelse om att serverless innebär avvägningar och inte alltid är snabbare.
+Det visar att serverless inte alltid är snabbare, utan handlar om att hitta rätt lösning för rätt typ av arbete.
 
 ### Var det syns i mitt arbete
 
@@ -178,9 +178,9 @@ Jag vill förstå hur kallstarter i Flex Consumption påverkar svarstiderna i pr
 
 ### Vad jag förstått
 
-Fullstack 8: Det viktigaste jag tog med mig är att säkerhetskontroller måste göras på servern. Det räcker inte att klientens router döljer en sida, eftersom API:et fortfarande kan anropas direkt.
+Fullstack 8: En viktig lärdom är att säkerhetskontroller måste göras på servern. Det räcker inte att klientens router döljer en sida, eftersom API:et fortfarande kan anropas direkt.
 
-Jag lärde mig också vikten av att testa att en säkerhetsfix faktiskt fungerar. Vi tog bort tre fixar: SQL injection i sökningen, saknad ägarkontroll på PATCH och saknad id-validering. Då blev testerna röda. När vi lade tillbaka fixarna blev de gröna igen.
+Jag fick också se hur man kan testa att en säkerhetsfix faktiskt fungerar. Vi tog bort tre fixar: SQL injection i sökningen, saknad ägarkontroll på PATCH och saknad id-validering. Då blev testerna röda. När vi lade tillbaka fixarna blev de gröna igen.
 
 ### Var det syns i mitt arbete
 
@@ -202,7 +202,7 @@ Fullstack 9: Ett headless CMS gör att redaktionen kan uppdatera guider och noti
 
 Vi valde Contentful framför Strapi eftersom det inte kräver någon egen drift. Nackdelen är att innehållsmodellen inte ligger som kod i repot.
 
-Jag lärde mig också hur en webhook med en hemlighet kan tömma cachen när nytt innehåll publiceras. Genom att skriva testerna först och se dem bli röda fick jag en tydligare bild av vad routen behövde göra.
+Jag lärde mig även hur en webhook kan tömma cachen när nytt innehåll publiceras. Genom att skriva testerna först fick jag en tydligare bild av vad routen behövde göra.
 
 ### Var det syns i mitt arbete
 
@@ -224,4 +224,42 @@ Jag vill lära mig mer om hur man hanterar utkast och förhandsvisning via previ
 
 ### Vad jag förstått
 
-Fullstack 6: Vår app är en SPA med CSR. Det innebär att nginx skickar samma tomma `index.html` för alla sidor och att innehållet ritas upp först
+Fullstack 6: Vår app är en SPA med CSR. Nginx skickar samma tomma `index.html` för alla sidor och innehållet ritas upp först när JavaScript har laddats. SSR och SSG ger färdig HTML direkt, vilket är bättre för SEO. Det kräver däremot en ny server eller ett ombygge när innehållet ändras. Efter våra optimeringar bedömde vi att CSR räckte för projektet.
+
+Fullstack 7: Prestanda behöver mätas före och efter en ändring för att se om den gjort någon skillnad. Vi använde gzip i nginx, lazy-loading av vyer och såg till att rubriken renderas direkt utan att vänta på data. Det förbättrade både filstorleken och LCP. Vi lade även till en prestandabudget i CI som stoppar PR:er om sidan blir för tung.
+
+### Var det syns i mitt arbete
+
+Fullstack 6: Inget eget PR, men jag mob-kodade med Benjamin i "m10-documentation". PR #87: `docs/decisions/rendering.md` med jämförelsen mellan CSR, SSR och SSG.
+
+Fullstack 7: Mob-kodning i "m10-matning".
+
+PR #86: Lighthouse-mätningen i `scripts/perf.mjs` med före-värdet i `perf-fore.json`, budgeten i `lighthouserc.json` och jobbet Prestanda i `.github/workflows/ci.yml`. Optimeringarna bestod av gzip i `client/nginx.conf.template`, lazy-loading i `client/src/router/index.js` och direkt rendering av rubriken i `client/src/views/HomeView.vue`.
+
+PR #87: Före- och eftervärdena i `docs/performance.md`.
+
+### Kvar att förstå
+
+Jag vill förstå när SEO är tillräckligt viktigt för att SSR ska vara värt den extra driften.
+
+## Vecka 49 – AI i flödet
+
+**Kursmål:** Fullstack 19
+
+### Vad jag förstått
+
+Fullstack 19: Jag har använt Claude Code som stöd i flera PR:er. Commits med AI-stöd är märkta med `Co-Authored-By`.
+
+Min erfarenhet är att AI är bra på att föreslå kod och tester, men att jag själv måste förstå och granska resultatet. I teamets AI-granskning av PR:er får modellen bara lämna kommentarer och inte stoppa en merge.
+
+Eftersom modellen bara ser diffen kan den missa problem i filer som inte ändrats. Ett exempel var att urql-klienten inte skickade någon token.
+
+### Var det syns i mitt arbete
+
+Fullstack 19: Commits med AI-stöd i bland annat PR #68, #72, #80, #83 och #84 (märkta `Co-Authored-By`).
+
+Jag mergade även PR #89 med AI-granskningen i pipelinen. Beslutet finns dokumenterat i `docs/decisions/ai-granskning.md`.
+
+### Kvar att förstå
+
+Jag vill hitta ett sätt att mäta om AI-granskningens kommentarer faktiskt är relevanta eller mest skapar brus.
