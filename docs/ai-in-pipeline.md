@@ -36,7 +36,11 @@ Nyckeln hör till kursens konto, inte vårt. Vilka inställningar kontot har fö
 
 ## Våra regler
 
-*Tre till fem rader. När läser ni kommentaren, vem svarar på den, vad händer när ni inte håller med, och vad får modellen aldrig avgöra?*
+1. **Diffen först.** Den som granskar läser diffen och skriver ner sina egna anmärkningar innan hen läser AI-kommentaren.
+2. **Varje punkt får ett svar.** Den som öppnade PR:en svarar före merge: åtgärdad, eller varför inte.
+3. **Är vi oense avgör en människa.** Håller vi inte med skriver vi varför, och den som godkänner PR:en bestämmer. "Modellen sa det" är aldrig ett skäl. Kräver punkten något utanför diffen slår vi upp det i repot eller databasen.
+4. **Modellen godkänner ingenting.** "Inget att anmärka på" räknas inte som granskning, och behörighet och inloggning kontrolleras alltid av en människa.
+5. **Ny modell eller ny systemprompt är en ny granskare.** Då gör vi om utvärderingen.
 
 ## Den genererade komponenten
 
