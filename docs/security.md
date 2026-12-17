@@ -82,10 +82,12 @@ I jobbet **Säkerhet** (`.github/workflows/ci.yml`) körs följande verktyg på 
 4. **Trivy (image):** Skannar den byggda imagen `utpost-api` för att hitta sårbarheter i Alpine OS, Node och installerade paket.
 5. **OWASP ZAP Baseline (DAST):** Anropar den körande appen (`http://localhost:3001`) som en extern angripare för att upptäcka saknade säkerhetsheaders, CORS-fel och exponerad serverinformation. Konfigureras via `.zap/rules.tsv`.
 
-Jobbet tar cirka **1–2 minuter** att köra. Om något verktyg hittar oacceptabla fel avslutas steget med exit code 1 och blockerar merge.
+Jobbet tar cirka **1–2 minuter** att köra. Om något verktyg hittar oacceptabla fel avslutas steget med exit code 1 och jobbet blir rött. Jobbet är inte ett krav i branch protection, så den som godkänner PR:en måste kontrollera det.
 
 ## Kända brister (medvetet kvar)
 
 - **Utloggning vid sidomladdning:** JWT-token lagras enbart i JavaScript-minnet för maximalt skydd mot stöld via XSS (ingen lagring i `localStorage`). Då refresh-token i en httpOnly-cookie inte är implementerat än loggas användaren ut om sidan laddas om.
 - **Client Dockerfile kör Nginx som root initialt:** Nginx officiella Alpine-image startar som root för att binda port 80, men byter själv till processanvändaren `nginx` för arbetsprocesserna. Detta är ett motiverat undantag i `.trivyignore` (`DS-0002`).
-- **HTML-innehåll i guider (`v-html`):** Redaktionens guider innehåller formaterad HTML (`body_html`) som renderas i klienten. Risken för script-injektion neutraliseras via Nginx strikta `Content-Security-Policy` som förbjuder inline-skript.
+- **`JWT_SECRET` har ett reservvärde:** Saknas variabeln använder `api/src/config.js` nyckeln för utveckling, som står i koden. Kontrollen `assertJwtSecret` körs bara i `index.js`, inte i `boot.js` som containern startar. Staging har en egen slumpad nyckel.
+
+Guiderna renderas inte längre med `v-html`. Texten kommer från Contentful som stycken sedan M9 ([`cms.md`](decisions/cms.md)). Alla kända brister står i [`known-issues.md`](known-issues.md).

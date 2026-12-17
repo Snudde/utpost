@@ -9,7 +9,7 @@ med integrationstester mot riktiga databaser (Postgres och MongoDB). Alla kontro
 och måste vara gröna innan merge till main.
 
 ## Bakgrund
-Klienten byggs om i Vue (client/) och ersätter React-klienten (web/). Vi vill kunna ändra koden utan att gamla buggar kommer tillbaka – t.ex. höjdberäkningen som räknade
+Klienten byggdes om i Vue (client/) och ersatte React-klienten (web/). Vi vill kunna ändra koden utan att gamla buggar kommer tillbaka – t.ex. höjdberäkningen som räknade
 mätpunkter utan höjd som havsnivå (docs/debt.md).
 
 ## Nivåer
@@ -25,6 +25,7 @@ mätpunkter utan höjd som havsnivå (docs/debt.md).
 | Kod | Nivå | Testfil | Vad som skyddas |
 |---|---|---|---|
 | lib/tours.ts – elevationGain | Enhet | lib/tours.test.ts | Bara stigningar räknas, null-höjd hoppas över |
+| lib/photos.ts – bildens mått | Enhet | lib/photos.test.ts | Måtten läses utan blob-URL, som CSP:n stoppar i molnet |
 | views/GuidesView.vue – lista | Komponent | views/GuidesView.test.ts | Guiderna från API:et visas |
 | views/GuidesView.vue – sök | Komponent | views/GuidesView.test.ts | Filtrering på landskap, tomt resultat |
 | views/GuidesView.vue – fel | Komponent | views/GuidesView.test.ts | Felmeddelande när API:et inte svarar |
@@ -54,7 +55,7 @@ Webhooken `POST /api/cms/webhook` fick sina tester i [PR #83](https://github.com
 - **Grönt:** commit `acc9006`, i samma PR
 
 ## Regler
-- **Merge:** *En PR får mergas till main när CI-jobbet build (lint, format, typecheck, test, build) är grönt och minst en teammedlem har godkänt den. Det upprätthålls av rulesetet main-protection.*
+- **Merge:** *En PR får mergas till main när CI-jobben build, Kvalitet och Integration är gröna och minst en teammedlem har godkänt den. Det upprätthålls av rulesetet main-protection.*
 - **Buggfix:** *kräver ett test som är rött före fixen och grönt efter.*
 - **Mocka API:et:** *vi.stubGlobal('fetch', …) i testet. Mockdata typas med typerna i shared/ så att den inte kan glida isär från verkligheten.*
 - **Täckningskrav:** *Inget procentuellt täckningskrav (t.ex. 80 %). Procentmått premierar ofta meningslösa tester av getters/boilerplate framför tester av komplex logik och kritiska användarflöden. Vi fokuserar i stället på att alla riskabla beräkningar och centrala användarinteraktioner är täckta.*
@@ -63,7 +64,6 @@ Webhooken `POST /api/cms/webhook` fick sina tester i [PR #83](https://github.com
 ## Medvetet inte
 - *Kontraktstester mellan klient och API – klientens mockdata typas med shared/ och GraphQL-frågorna typkontrolleras med codegen. Ett separat kontraktstest (t.ex. Pact) är inte värt det med ett API och en klient i samma repo.*
 - *Contentful på riktigt – CMS-lagret testas med mockad fetch. Att space, nycklar och webhook fungerar kontrolleras i staging, inte i CI (inga CMS-hemligheter i pipelinen).*
-- *web/ – ska ersättas av client/.*
 - *Routerns konfiguration och Vues egna funktioner – det testar Vue-teamet.*
 - *CSS och utseende - Visuella regressionstester är för sköra och underhållstunga i tidiga migrationsfaser. Vi verifierar tillgängliga element, texter och interaktioner via DOM-strukturen.*
 
@@ -74,6 +74,10 @@ Webhooken `POST /api/cms/webhook` fick sina tester i [PR #83](https://github.com
 | MSW (Mock Service Worker) i stället för att stubba fetch | Onödig boilerplate och extra beroenden just nu. vi.stubGlobal('fetch', …) ihop med typer från shared/ räcker. |
 | E2E med Playwright i stället för komponenttester | För långsamt i CI och skört under aktiv omskrivning. Vitest + jsdom ger omedelbar feedback lokalt |
 | Täckningskrav, t.ex. 80 % | Leder till meningslösa "gröna" tester för att jaga siffror. Vi prioriterar att testa rätt saker framför procent. |
+
+## Vad som hade fått oss att byta
+- **Till E2E-tester (Playwright) för inloggning och uppladdning:** ett fel når molnet fast alla tester är gröna, en gång till. Det hände i december: uppladdningen stoppades av en säkerhetsregel i nginx, som testerna i jsdom aldrig möter.
+- **Till ett kontraktstest mot API:et:** någon annan än vår egen klient börjar använda det.
 
 ## Konsekvenser
 - **Bra:**

@@ -78,12 +78,18 @@ Körs på både Pull Requests och pushes mot `main`:
 4. **Trivy image:** Skannar den byggda imagen `utpost-api` mot OS-paket (Alpine), Node.js och installerade npm-paket med `severity: HIGH,CRITICAL`.
 5. **OWASP ZAP baseline (DAST):** Kör en dynamisk attackskanning mot den körande applikationen på `http://localhost:3001`. Kontrollerar att säkerhetsheaders (CSP, X-Content-Type-Options, X-Frame-Options) är satta och att ingen serverversion exponeras. Reglerna konfigureras i [`.zap/rules.tsv`](../.zap/rules.tsv) (regler 10038, 10021, 10020, 10036 är satta till `FAIL`).
 
-### 4. `build` (Byggkontroll)
+### 4. `performance` (Prestanda - M10)
+Körs på både Pull Requests och pushes mot `main`:
+1. Bygger imagerna och startar hela appen med Docker Compose.
+2. Mäter startsidan, en guide och en tur med Lighthouse (`npm run perf -- --runs 3`).
+3. Jämför med gränserna i [`lighthouserc.json`](../lighthouserc.json). För stora filer ger rött, långsam LCP ger bara en varning. Skälen står i [`performance.md`](performance.md).
+
+### 5. `build` (Byggkontroll)
 Körs på både Pull Requests och pushes mot `main`:
 1. Utför verifierande tester och kontroller.
 2. Bygger klientapplikationens produktionsfiler via `npm run build`.
 
-### 4. `image` (Docker Image & GHCR-publicering)
+### 6. `image` (Docker Image & GHCR-publicering)
 Körs enbart vid pushes/merges till `main`, och kräver att `build` har lyckats (`needs: [build]`):
 - **Docker Buildx:** Initieras via `docker/setup-buildx-action@v3`.
 - **Autentisering:** Loggar in mot GitHub Packages Container Registry (`ghcr.io`) via `docker/login-action@v3` med `secrets.GITHUB_TOKEN` (`packages: write`).
@@ -96,7 +102,7 @@ Körs enbart vid pushes/merges till `main`, och kräver att `build` har lyckats 
   - Båda stegen använder GitHub Actions cache (`type=gha`) för snabba inkrementella byggen.
   - Avbildningarna pushas (`push: true`) till GHCR vid push till `main`.
 
-### 5. `deploy` (Deploy till Azure Staging)
+### 7. `deploy` (Deploy till Azure Staging)
 Körs automatiskt vid push till `main`, under förutsättning att **både** `image` och `integration` har lyckats (`needs: [image, integration]`):
 
 #### Villkor & Miljö
@@ -127,6 +133,12 @@ Körs automatiskt vid push till `main`, under förutsättning att **både** `ima
      ```
    - Validerar att svaret returnerar data (`displayName`) genom Nginx-proxyn från den seedade databasen, vilket verifierar att hela anropskedjan (Nginx → API → Postgres) är intakt.
 
+### 8. `deploy-function` (Deploy till Azure Functions - M7)
+Körs vid push till `main` när `quality` är grönt. Installerar `functions/` för sig, lägger upp koden och röktestar `process-image`. Nyckeln hämtas i jobbet och finns inte i GitHub.
+
+### AI-granskning (M11)
+En egen workflow, [`ai-review.yml`](../.github/workflows/ai-review.yml), som bara körs på PR:ar. Den skriver förslag i en kommentar och kan inte stoppa en merge. Se [`ai-in-pipeline.md`](ai-in-pipeline.md).
+
 ---
 
 ## `npm ci` före och efter att `web/` togs bort (M6)
@@ -149,6 +161,7 @@ Tiden ändras inte mätbart. React-klienten hade bara tre egna beroenden (`react
 | **Kvalitet (`quality`)** | Lint, format, typecheck, enhetstester | Syntaxfel, formateringsfel, TypeScript-kontraktsbrott | ~1 min |
 | **Integration (`integration`)** | Kör integrationstester mot riktiga Postgres- och Mongo-databaser | Trasiga API-endpoints, SQL/Mongo-fel, DataLoader-regressioner | ~1 min |
 | **Säkerhet (`security`, M8)** | npm audit (SCA), Trivy fs/image, Docker Compose & OWASP ZAP baseline (DAST) | Sårbarheter i beroenden/OS, root-containers, saknade säkerhetsheaders, exponerade versioner | ~1–2 min |
+| **Prestanda (`performance`, M10)** | Lighthouse mot den körande appen, gränser i `lighthouserc.json` | Sidor som växer, komprimering som försvinner | ~2 min |
 | **Bygg (`build`)** | Bygger Vue-klienten för produktion | Trasiga frontend-byggen | ~1 min |
 | **Image (`image`)** | Docker buildx & push till GHCR | Image-byggfel, saknade filer i container | ~1,5 min |
 | **Deploy (M6)** | `az containerapp update … --image …:sha-…` ×2 (api, client – två revisioner per deploy), vänta på `sha` i `/api/health` och på sista revisionen, röktest `/graphql` | En image som inte startar, en nginx-mall som inte renderas, en app som inte kommer upp – innan någon användare ser det | ~1,5 min (bara på `main`; väcks appen från noll tillkommer ~1 min) |
@@ -158,6 +171,7 @@ Tiden ändras inte mätbart. React-klienten hade bara tre egna beroenden (`react
 
 ## Branch Protection & Deploy-strategi
 
+- **Krav för merge:** Kvalitet, Integration, build och ett godkännande. Säkerhet och Prestanda körs på varje PR men är inte krav, så kontrollera dem innan du godkänner.
 - *Deploy → Azure staging* är **inte** en status check: den körs efter merge, på `main`. Blir den röd är `main` ändå korrekt – det är staging som inte uppdaterades. Rätta och merga igen, eller rulla tillbaka med `az containerapp update … --image <förra sha-taggen>` (varje image i GHCR har sin sha-tagg kvar).
 - *Deploy → Azure Functions* (M7) är inte heller en status check. **Två deployjobb, oberoende av varandra** – API:et läser funktionens adress ur miljön, så ordningen spelar ingen roll.
 
