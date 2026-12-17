@@ -47,3 +47,20 @@ Jag rättade importfel efter TypeScript-omvandlingen och lade till tester för k
 
 ### Kvar att förstå
 Jag vill bli säkrare på typer, särskilt hur de används i backend. Jag vill också förstå hur en store kan användas i fler olika situationer, och lära mig mer om regressionstester.
+
+
+## Vecka 41 – NoSQL och containrar
+**Kursmål:** Fullstack 1, 10 och 19, Cloud 4 och 7
+
+### Vad jag förstått
+Fullstack 1, 10 och 19: Jag har fått en grundförståelse för NoSQL-databaser och vad de är till för, samt för- och nackdelar med SQL jämfört med NoSQL.
+
+Cloud 4 och 7: Jag har lärt mig Docker från Dockerfile till docker-compose, och varför docker-compose är smidigt när man vill starta flera containrar på en gång. Jag förstår också problemet med att alla i teamet kör allt lokalt med olika versioner av paket.
+
+### Var det syns i mitt arbete
+**Branches jag jobbat i:** "mongo-config"
+
+Jag lade till MongoDB i utvecklingsmiljön och health-checks för båda databaserna i API:t.
+
+### Kvar att förstå
+Jag vill öva mer praktiskt på NoSQL och MongoDB. När det gäller Docker vill jag lära mig hur man minskar storleken på images och hur man bygger en image i en pipeline.
