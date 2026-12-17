@@ -32,8 +32,10 @@ jobs:
     name: Integration
     runs-on: ubuntu-latest
     services:
+      # M11: images hämtas från AWS spegel av Docker Hub (samma innehåll, samma checksumma). Docker Hub
+      # svarade 429 på anonyma hämtningar från GitHubs maskiner. Gäller även compose.yml och Dockerfilerna.
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: utpost
           POSTGRES_PASSWORD: utpost
@@ -46,7 +48,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
       mongo:
-        image: mongo:8.2
+        image: public.ecr.aws/docker/library/mongo:8.2
         env:
           MONGO_INITDB_ROOT_USERNAME: utpost
           MONGO_INITDB_ROOT_PASSWORD: utpost
@@ -183,6 +185,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1   # samma skäl som ovan (finns inte hos AWS)
 
       # Inloggning behövs bara när vi ska publicera, alltså på main.
       - uses: docker/login-action@v3
