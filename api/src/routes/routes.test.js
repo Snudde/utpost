@@ -75,6 +75,14 @@ describe('A07 Authentication Failures – inloggningen', () => {
   });
 });
 
+describe('A01 – användarnas uppgifter', () => {
+  it('GET /api/tours finns inte: den skickade password_hash och e-post till alla', async () => {
+    const res = await api('/api/tours');
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain('password_hash');
+  });
+});
+
 describe('A01 Broken Access Control – vems tur är det?', () => {
   it('DELETE /api/tours/:id utan token ger 401 och turen finns kvar', async () => {
     const res = await api('/api/tours/1', { method: 'DELETE' });

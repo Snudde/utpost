@@ -90,14 +90,6 @@ export interface PhotoUploadResponse extends Photo {
   apiMs: number
 }
 
-/** GET /api/tours – varje tur med sina relationer inbakade */
-export interface TourWithRelations extends Tour {
-  user: User
-  guide: Guide | null
-  photos: Photo[]
-  logs: TourLog[]
-}
-
 /** GET /api/tours/:id */
 export interface TourDetail extends Tour {
   logs: TourLog[]
