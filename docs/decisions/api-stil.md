@@ -6,7 +6,7 @@
 
 ## Bakgrund
 
-Startsidan gjorde fem REST-anrop och använde en bråkdel av svaren. Turlistan skickade alla mätpunkter, fast vyn bara visar titel, guide och längd.
+Startsidan gjorde fem REST-anrop och använde en bråkdel av svaren. Turlistan skickade alla mätpunkter, fast vyn bara visar titel, guide och längd. Mätt i oktober:
 
 | Vy | REST | GraphQL |
 |---|---|---|

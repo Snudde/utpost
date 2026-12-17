@@ -41,7 +41,7 @@ services:
       # Inne i compose-nätverket heter databaserna som tjänsterna: postgres och mongo, inte localhost.
       # Portarna är containrarnas egna (5432), inte de publicerade (5433).
       DATABASE_URL: postgres://utpost:utpost@postgres:5432/utpost
-      JWT_SECRET: ${JWT_SECRET:-} # M8 (H4): från .env (gitignorerad, se .env.example) – inget värde i repot. Saknas den startar inte api
+      JWT_SECRET: ${JWT_SECRET:-} # M8 (H4): från .env (gitignorerad, se .env.example) – inget värde i repot. Saknas den startar api, men ingen kan logga in
       MONGO_URL: mongodb://utpost:utpost@mongo:27017/utpost?authSource=admin
       SEED_ON_START: "1"
       IMAGE_FUNCTION_URL: ${IMAGE_FUNCTION_URL:-http://host.docker.internal:7071/api/process-image}
