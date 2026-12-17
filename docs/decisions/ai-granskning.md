@@ -18,7 +18,7 @@ Varje PR till `main` godkänns av en annan i teamet och måste ha gröna tester.
 
 ## Motivering
 
-**ATT FYLLA I efter utvärderingen:** *hur många av de bedömda punkterna var träff, miss och oavgjord, och det tydligaste fallet där granskningen hade fel.*
+Vi bedömde fyra punkter: två träffar, en miss och en oavgjord ([tabellen](../ai-in-pipeline.md#utvärderingen)). Båda träffarna ledde till en ändring. Missen var att `GET /api/users` saknar tak. Det stämmer, men listan har 12 användare och klienten anropar den aldrig. Hade steget kunnat stoppa en merge hade en sådan punkt stoppat en säkerhetsfix.
 
 Modellen ser bara diffen. När vi byggde formuläret för nya turer låg det allvarligaste felet i en fil som inte var ändrad: urql-klienten skickade ingen token. Sådant syns inte i diffen, och därför betyder "inget att anmärka på" inte att koden är rätt. Diffen kan dessutom innehålla text som försöker styra modellen, och då gör ett steg som bara kommenterar liten skada.
 

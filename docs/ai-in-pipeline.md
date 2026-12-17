@@ -8,7 +8,7 @@ Workflowen [`ai-review.yml`](../.github/workflows/ai-review.yml) kör jobbet **A
 
 Den ser inte resten av repot, databasen eller besluten i `docs/`. En diff över 1 500 rader granskas inte, och PR:ar från forkar hoppas över.
 
-**Kostnad:** *fylls i ur raden `Tokens:` i första granskningens logg.* Priset är $4 per miljon tokens in och $20 per miljon ut, tänkandet inräknat ([prislistan](https://platform.claude.com/docs/en/about-claude/pricing), läst 2026-12-16). Taken i skripten (60 000 tecken diff, 16 000 tokens svar) gör att en granskning kan kosta högst runt $0,40. Varje push till en öppen PR är en ny granskning.
+**Kostnad:** de tre granskningarna i utvärderingen kostade $0,04, $0,05 och $0,09, alltså ungefär $0,06 i snitt. Den största diffen var 604 rader och gav 9 510 tokens in och 2 606 ut. Siffrorna kommer från raden `Tokens:` i jobbens loggar. Priset är $4 per miljon tokens in och $20 per miljon ut, tänkandet inräknat ([prislistan](https://platform.claude.com/docs/en/about-claude/pricing), läst 2026-12-16). Taken i skripten (60 000 tecken diff, 16 000 tokens svar) gör att en granskning kan kosta högst runt $0,40. Varje push till en öppen PR är en ny granskning.
 
 **Hållbarhet:** varje anrop kostar både pengar och energi, så vi skickar så lite som möjligt. En PR som bara ändrar text eller dokument skickar ingenting och kostar ingenting. Lockfilen och genererade typer är bortvalda, en ny push avbryter granskningen av den förra, och modellen tänker på nivån `medium` och inte högre.
 
@@ -32,9 +32,14 @@ Kursens nyckel gav `401` i [#91](https://github.com/Snudde/utpost/pull/91) och [
 
 | PR | Punkten i några ord | Träff / miss / oavgjord | Varför | Vad vi gjorde |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
+| [#96](https://github.com/Snudde/utpost/pull/96), koden från #91 | En tur på 0,0004 km godkänns men sparas som 0 meter | Träff | Stämmer. Formuläret kontrollerade kilometer och skickade avrundade meter, och API:et tar emot 0. | Kontrollerar det avrundade värdet. Testet var rött före. |
+| [#94](https://github.com/Snudde/utpost/pull/94) | Testet skriver över `URL` och återställer den inte | Träff | Stämmer, vi provade. Inget annat test påverkades, men vår kommentar om att funktionen saknas i testmiljön var fel. | Bytte till `vi.spyOn`, som modellen föreslog. |
+| [#95](https://github.com/Snudde/utpost/pull/95), koden från #93 | `GET /api/users` har inget tak | Miss | Rätt men oviktigt. Staging har 12 användare, bara redaktörer når listan och klienten anropar den aldrig. Inget av det syns i diffen. | Inget. |
+| [#94](https://github.com/Snudde/utpost/pull/94) | Måtten läses dyrt, tillåt hellre `blob:` i CSP:n | Oavgjord | Kostnaden stämmer: 45 ms mot 4 ms för ett foto på 4000×3000 i Edge, och 48 MB i minnet. Men sidan tar en bild i taget, och att lätta på CSP:n är ett säkerhetsval som modellen inte kan göra åt oss. | Behöll CSP:n. 45 ms märks inte bredvid uppladdningen. |
+
+**Resultat:** två träffar, en miss och en oavgjord. Fyra punkter är för få för att säga hur ofta modellen har rätt. Allt den påstod om koden stämde. Det den inte kunde bedöma var om det spelade någon roll hos oss.
+
+När #91 och #93 öppnades fungerade inte nyckeln. Koden granskades därför i efterhand i #96 och #95, som går mot `main` från före respektive PR och inte ska mergas.
 
 ## Våra regler
 
