@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { app } from '../app.js';
 import { pool } from '../db/client.js';
 import { mongo } from '../db/mongo.js';
@@ -72,6 +72,50 @@ describe('A07 Authentication Failures – inloggningen', () => {
     const svar = await res.json();
     expect(svar.error).toBe('ogiltig indata');
     expect(svar.issues[0].path).toBe('password');
+  });
+
+  it('den som registrerar sig blir alltid member, även om anropet ber om editor', async () => {
+    const email = 'vill.bli.editor@example.com';
+    try {
+      const res = await api('/api/auth/register', {
+        method: 'POST',
+        body: { email, password: 'hemligt123', displayName: 'Ny', role: 'editor' },
+      });
+      expect(res.status).toBe(201);
+      expect((await res.json()).user.role).toBe('member');
+      const { rows } = await pool.query('select role from users where email = $1', [email]);
+      expect(rows[0].role).toBe('member');
+    } finally {
+      await pool.query('delete from users where email = $1', [email]);
+    }
+  });
+});
+
+describe('A01 – användarnas uppgifter', () => {
+  it('GET /api/tours finns inte: den skickade password_hash och e-post till alla', async () => {
+    const res = await api('/api/tours');
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain('password_hash');
+  });
+
+  it('GET /api/users utan token ger 401', async () => {
+    const res = await api('/api/users');
+    expect(res.status).toBe(401);
+  });
+
+  it('en medlem får inte läsa användarlistan (403)', async () => {
+    const member = (await pool.query("select id, email, role from users where role = 'member' limit 1")).rows[0];
+    const res = await api('/api/users', { token: sign(member) });
+    expect(res.status).toBe(403);
+  });
+
+  it('en redaktör får användarlistan, utan password_hash', async () => {
+    const editor = (await pool.query("select id, email, role from users where role = 'editor' limit 1")).rows[0];
+    const res = await api('/api/users', { token: sign(editor) });
+    expect(res.status).toBe(200);
+    const svar = await res.json();
+    expect(svar.length).toBeGreaterThan(0);
+    expect(JSON.stringify(svar)).not.toContain('password_hash');
   });
 });
 
@@ -211,5 +255,19 @@ describe('Validering av indata – A10 Mishandling of Exceptional Conditions', (
     });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'ogiltig JSON' });
+  });
+
+  it('ett oväntat fel ger 500 utan detaljer – stacken hamnar i loggen, inte i svaret', async () => {
+    const query = vi.spyOn(pool, 'query').mockRejectedValueOnce(new Error('databasen är borta'));
+    const logg = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const res = await api('/api/tours/latest');
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: 'internt fel' });
+      expect(logg.mock.calls.flat().join()).toContain('routes.test.js'); // en rad ur stacken
+    } finally {
+      query.mockRestore();
+      logg.mockRestore();
+    }
   });
 });
