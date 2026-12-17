@@ -64,3 +64,20 @@ Jag lade till MongoDB i utvecklingsmiljön och health-checks för båda database
 
 ### Kvar att förstå
 Jag vill öva mer praktiskt på NoSQL och MongoDB. När det gäller Docker vill jag lära mig hur man minskar storleken på images och hur man bygger en image i en pipeline.
+
+
+## Vecka 42 – GraphQL-API v1
+**Kursmål:** Fullstack 2, 11 och 19, Cloud 3, 4 och 10
+
+### Vad jag förstått
+Fullstack 2, 11 och 19: Jag har fått en överblick av vad GraphQL är och när det passar att använda. Jag förstår hur man kan kombinera ett REST-API med GraphQL och vad den arkitekturen innebär, och hur arkitekturval påverkar både datalagring och prestanda.
+
+Cloud 3, 4 och 10: Jag har lärt mig hur man gör images mindre med multi-stage builds och nginx i en Dockerfile, och hur man bygger och paketerar container-images i en pipeline så att de senare kan driftsättas i molnet.
+
+### Var det syns i mitt arbete
+**Branches jag jobbat i:** "graphql-fix"
+
+Jag flyttade GraphQL-installationen till `api`-mappen och skrev första versionen av dokumentet om API-stil.
+
+### Kvar att förstå
+Jag vill förstå GraphQL bättre i praktiken, till exempel hur man skriver resolvers och mutationer. Jag vill också lära mig hur man bygger ett stabilt GraphQL-API och hur man löser N+1-problemet.
