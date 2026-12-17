@@ -1,84 +1,190 @@
 # Utpost
 
-Plattform för friluftsdestinationer. Redaktionella guider, användarnas egna turer och bilder.
+Plattform för friluftsdestinationer: redaktionella guider, och användarnas egna turer och bilder.
 
-## Förutsättningar
-- [Node.js](https://nodejs.org/) v22 eller senare
-- [Docker & Docker Desktop](https://www.docker.com/) igång
+**I molnet:** https://utpost-staging.blackglacier-52e63275.swedencentral.azurecontainerapps.io (första besöket kan ta en minut, se [I molnet](#i-molnet))
+
+- [Kom igång](#kom-igång)
+- [Hemligheter](#hemligheter)
+- [Arkitektur](#arkitektur)
+- [I molnet](#i-molnet)
+- [Dokumentationen](#dokumentationen)
+- [Så jobbar vi](#så-jobbar-vi)
 
 ## Kom igång
 
-### 1. Kör allt i Docker
+Du behöver [Node.js](https://nodejs.org/) 22.18 eller senare och [Docker Desktop](https://www.docker.com/), igång.
 
-1. **Starta och bygg alla containrar:**
-    ```bash
-    docker compose up --build -d
-    ```
-2. **Skapa tabeller, seeda data och migrera mätpunkter till MongoDB:**
-    ```bash
-    docker compose exec api npm run seed
-    docker compose exec api npm run migrate:logs
-    ```
-  *Klient: http://localhost:3001 | API: http://localhost:4000*
+```bash
+git clone https://github.com/Snudde/utpost.git
+cd utpost
+cp .env.example .env
+```
 
-### 2. Lokal utveckling
-1. **Installera beroenden:**
-   ```bash
-   npm install
-   ```
-2. **Starta enbart databaserna i Docker:**
-   ```bash
-   docker compose up -d postgres mongo
-   ```
-3. **Skapa tabeller, seeda data och migrera mätpunkter:**
-   ```bash
-   npm run seed
-   npm run migrate:logs
-   ```
-4. **Kör integrationstester:**
-   ```bash
-   npm run test:api
-   ```
-5. **Starta applikationen lokalt:**
-   - För **React**-appen (`web`) + API:
-     ```bash
-     npm run dev
-     ```
-     *Webb: http://localhost:3000 | API: http://localhost:4000*
-   - För **Vue**-klienten (`client`) + API:
-     ```bash
-     npm run client
-     ```
-     *Klient: http://localhost:3001 | API: http://localhost:4000*
+Filen `.env` behövs. Utan den startar appen i Docker, men det går inte att logga in.
 
-## Databaser & Docker
-Projektet använder en **hybridarkitektur (polyglot persistence)** med två databaser:
-| Databas | Port på värd | Databasnamn | Användare / Lösen | Användningsområde |
-|---|---|---|---|---|
-| **PostgreSQL 16** | `5433` | `utpost` | `utpost` / `utpost` | Användare, guider, foton (relationsdata & integritet) |
-| **MongoDB 8** | `27017` | `utpost` | `utpost` / `utpost` | Turer & inbäddade GPS-loggar (dokumentmodell) |
-> Se arkitekturbeslut i [docs/decisions/databas.md](docs/decisions/databas.md).
+Välj sedan ett av två sätt.
 
-### Docker-kommandon
-- **Stoppa alla containrar:**
-  ```bash
-  docker compose down
-  ```
-- **Nollställ databaserna (raderar volymer och all data):**
-  ```bash
-  docker compose down -v
-  ```
-- **Kontrollera containerstatus:**
-  ```bash
-  docker compose ps
-  ```
-- **Se loggar:**
-  ```bash
-  docker compose logs -f
-  ```
+### Allt i Docker
 
+Enklast om du bara vill köra appen.
 
-### Docker Images & Multi-stage Build (M4)
+```bash
+docker compose up --build -d
+```
+
+Öppna http://localhost:3001. Databaserna fylls med testdata vid första starten, så vänta någon minut om listorna är tomma.
+
+### Utveckla lokalt
+
+Databaserna i Docker, API:et och klienten direkt på datorn. Ändringar i koden syns direkt.
+
+```bash
+npm install
+docker compose up -d postgres mongo
+npm run seed
+npm run migrate:logs
+npm run dev
+```
+
+Öppna http://localhost:3001. API:et svarar på http://localhost:4000/api/health. Kör du redan allt i Docker, stoppa det först med `docker compose down`, annars är port 3001 upptagen.
+
+### Logga in
+
+| Konto | Roll | Lösenord |
+|---|---|---|
+| `medlem@utpost.se` | member | `hemligt123` |
+| `redaktor@utpost.se` | editor, ser utkast | `hemligt123` |
+
+### Det som inte fungerar direkt
+
+| Vad du ser | Varför | Så får du igång det |
+|---|---|---|
+| Guiderna saknar text, och inga notiser syns | Texten kommer från Contentful | Fyll i nycklarna i `.env`, se [Hemligheter](#hemligheter). Starta om API:et |
+| Bilden går inte att ladda upp | Bildfunktionen körs för sig | Se nedan |
+| Port 3001, 4000, 5433 eller 27017 är upptagen | Något annat använder den | Stäng det, eller kör `docker compose down` |
+
+**Bildfunktionen** kräver [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local) 4. Skapa filen `functions/local.settings.json`:
+
+```json
+{ "IsEncrypted": false, "Values": { "FUNCTIONS_WORKER_RUNTIME": "node", "AzureWebJobsStorage": "" } }
+```
+
+Starta den sedan i en egen terminal:
+
+```bash
+npm --prefix functions install
+npm run dev:functions
+```
+
+### Testa och felsöka
+
+```bash
+npm test                 # klienten
+npm run test:api         # API:et, kräver databaserna igång och fyllda
+npm run lint
+npm run format:check
+npm run typecheck
+docker compose logs -f   # loggar från containrarna
+docker compose down -v   # börja om: raderar databaserna
+```
+
+## Hemligheter
+
+Inga hemligheter ligger i repot. `.env` är undantagen från Git och får aldrig committas.
+
+| Var | Vad | Så får du tag på det |
+|---|---|---|
+| `.env` på din dator | `JWT_SECRET` och adresserna till databaserna | Följer med i [`.env.example`](.env.example). Värdena gäller bara lokalt |
+| `.env` på din dator | Nycklarna till Contentful | *Settings → API keys* i vårt space. Be någon i teamet om en inbjudan |
+| Azure, som secrets på appen `utpost-staging` | `JWT_SECRET`, databaslösenord, nycklarna till Contentful och bildfunktionen | Skapas av skripten i [`infra/azure/`](infra/azure). Bara Benjamin och Kalle har åtkomst |
+| GitHub, som secret | `ANTHROPIC_API_KEY`, för AI-granskningen | Går inte att läsa ut. Byts under *Settings → Secrets and variables → Actions* |
+
+Pipelinen loggar in i Azure utan lösenord (OIDC). På GitHub-miljön `azure-staging` ligger bara id:n och adresser.
+
+## Arkitektur
+
+```mermaid
+flowchart LR
+  B["Webbläsaren"] --> K
+  subgraph ACA["Azure Container Apps: utpost-staging"]
+    K["Klienten: Vue i nginx"]
+    A["API:et: Express och GraphQL Yoga"]
+    P[("Postgres")]
+    M[("MongoDB")]
+  end
+  K -->|"/graphql och /api"| A
+  A -->|"användare, guider, turer"| P
+  A -->|"mätpunkter"| M
+  A -->|"guidetext och notiser"| C["Contentful"]
+  C -->|"webhook vid publicering"| A
+  A -->|"bildens mått"| F["Azure Functions: process-image"]
+  G["GitHub Actions"] -->|"bygger images"| R["GHCR"]
+  R -->|"images"| ACA
+  G -->|"deploy"| ACA
+  G -->|"deploy"| F
+```
+
+Klienten, API:et och båda databaserna kör som fyra containrar i en app i Azure. Bildfunktionen är en egen tjänst i Azure, och Contentful ligger hos leverantören. Webbläsaren pratar bara med nginx, som skickar `/graphql` och `/api` vidare till API:et. Lokalt är det samma images i Docker, men där finns databaserna kvar mellan starterna. I molnet fylls de om när appen har vilat. Skälen till varje val står i [`docs/decisions/`](docs/decisions).
+
+| Mapp | Innehåll |
+|---|---|
+| [`client/`](client) | Vue, Vite, Pinia och urql |
+| [`api/`](api) | Express, GraphQL Yoga, Postgres och MongoDB |
+| [`shared/`](shared) | TypeScript-typer som klienten och API:et delar |
+| [`functions/`](functions) | Bildfunktionen. Eget paket, installeras för sig |
+| [`infra/azure/`](infra/azure) | Skript som skapar miljön i Azure |
+| [`scripts/`](scripts) | Contentful, mätningar och AI-granskning |
+
+**Databaserna lokalt:** Postgres 16 på port `5433` och MongoDB 8.2 på port `27017`. Databas, användare och lösenord är `utpost`.
+
+## I molnet
+
+Appen kör i Azure Container Apps och somnar när ingen använder den. Första besöket väcker den. Det tar upp till en minut, och databaserna fylls då med ny testdata.
+
+**Så kommer en ändring dit:**
+
+1. Öppna en PR mot `main`. Pipelinen kör lint, typer, tester, säkerhetsskanning och prestandabudget.
+2. En i teamet godkänner, och PR:en mergas.
+3. Pipelinen bygger images, byter dem i Azure och väntar tills `/api/health` svarar med rätt commit i fältet `sha`. Bildfunktionen deployas i ett eget jobb.
+
+Ingen behöver göra något för hand. Jobben, felsökning och hur man rullar tillbaka står i [`docs/pipeline.md`](docs/pipeline.md).
+
+**Sätta upp en ny miljö** görs en gång, av någon med en prenumeration i Azure: [`skapa-staging.sh`](infra/azure/skapa-staging.sh), [`identitet.sh`](infra/azure/identitet.sh), [`skapa-funktion.sh`](infra/azure/skapa-funktion.sh) och [`cms-till-staging.sh`](infra/azure/cms-till-staging.sh), i den ordningen. Varje skript börjar med hur det körs.
+
+## Dokumentationen
+
+| Fil | Svarar på |
+|---|---|
+| [`docs/decisions/`](docs/decisions) | Varför valde vi så, och vad hade fått oss att byta? |
+| [`docs/known-issues.md`](docs/known-issues.md) | Vad fungerar inte som det borde? |
+| [`docs/debt.md`](docs/debt.md) | Vad ärvde vi, och vad är lagat? |
+| [`docs/pipeline.md`](docs/pipeline.md) | Vad kör pipelinen, och vad gör jag när den är röd? |
+| [`docs/testing.md`](docs/testing.md) | Vad testar vi, och vad testar vi inte? |
+| [`docs/security.md`](docs/security.md) | Hur är appen skyddad? |
+| [`docs/performance.md`](docs/performance.md) | Hur snabb är appen, och var går gränsen? |
+| [`docs/ai-in-pipeline.md`](docs/ai-in-pipeline.md) | Hur använder vi AI-granskningen? |
+| [`docs/demo.md`](docs/demo.md) | Hur går redovisningen till? |
+| [`docs/rapport.md`](docs/rapport.md) | Projektet i sin helhet |
+| [`docs/underlag/`](docs/underlag) | De längre texterna och mätningarna bakom besluten |
+
+## Så jobbar vi
+
+**Brancher:** varje uppgift får en egen kort branch från `main`, och kommer tillbaka som en PR. `main` är skyddad, och det som ligger där kör i molnet. Vi började med en branch `dev` emellan, men har inte använt den sedan september: med databaser i Docker och tester i pipelinen behövdes den inte.
+
+**För att en PR ska godkännas:**
+- minst ett godkännande
+- gröna jobb. Kvalitet, Integration och build är krav, och vi mergar inte heller med rött i Säkerhet eller Prestanda
+- PR-mallen ifylld
+
+**I övrigt:**
+- Vi pushar efter varje avslutad delfunktion.
+- Vi når varandra på Discord, i andra hand Slack. Svar inom två timmar på vardagar, och det är okej att ringa.
+- Den som fastnar frågar i Discord när som helst, och bokar en kort stund med pardev.
+
+## Mätningar
+
+### Imagernas storlek (M4)
 Klienten (`client/Dockerfile`) använder en multi-stage build där Node.js och `node_modules` enbart används i byggsteget, och de statiska filerna därefter serveras av `nginx:1.27-alpine`:
 
 | Image | Storlek före M4 (Node dev-image) | Storlek efter M4 (Multi-stage Nginx) | Minskning |
@@ -87,11 +193,7 @@ Klienten (`client/Dockerfile`) använder en multi-stage build där Node.js och `
 | **utpost-api** | ~333 MB | ~333 MB | ~333 MB (samma) |
 | **nginx** | - | ~74.5MB |
 
-
-- **Nginx routing & proxy:** `client/nginx.conf` hanterar Single Page Application-routing via `try_files $uri $uri/ /index.html;` samt proxar `/api/` och `/graphql` internt till API-containern (`http://api:4000`).
-- **Nätverkssäkerhet:** API:ets port 4000 exponeras inte externt på värddatorn i `compose.yml`. Klienten nås på port 3001 och skickar alla anrop via relativa sökvägar.
-
-## Mätning före/efter (M5)
+### Databasfrågor före och efter DataLoader (M5)
 
 Turlistan och turdetaljer i GraphQL mätt på seedad dev-databas och migrerad MongoDB. Siffran kommer från `extensions.databasfragor` i svaret.
 
@@ -109,86 +211,3 @@ Turlistan och turdetaljer i GraphQL mätt på seedad dev-databas och migrerad Mo
   - **Efter:** 4 frågor i Postgres + 1 batchfråga i MongoDB (`mongoFind('tours', { tour_id: { $in: [...] } })`) = 5 frågor.
 - **Turdetalj:**
   - 1 fråga i Postgres (`select * from tours where id = $1`) + 1 fråga i MongoDB via DataLoader (`mongoFind` på turen med inbäddade loggar).
-
-## Struktur
-
-- `api/` – Express + Postgres (Drizzle)
-- `client/` - Vue + Vite
-- `shared/` - Delade TypeScript-typer / API-kontrakt (@utpost/shared)
-- `compose.yml` – Docker Compose-konfiguration för hela stacken
-
-
-## CI/CD Pipeline
-
-Projektet använder GitHub Actions (`main-protection`) med sex samverkande jobb för automatisk validering vid Pull Requests och automatisk driftsättning vid push mot `main`:
-
-* **Miljö:** Node.js 22 (Ubuntu)
-* **Jobb:**
-  1. **Kvalitet (`quality`)**: Statisk kodanalys (`npm run lint` & `npm run format:check`), typkontroll med GraphQL Codegen (`npm run typecheck` för både API och Vue-klienten) och enhetstester (`npm test`).
-  2. **Integration (`integration`)**: Kör integrationstester mot API:et (`npm run test:api`) mot riktiga PostgreSQL 16- och MongoDB 8.2-databaser (körda som container services i CI). Databaserna seedas (`npm run seed`) och GPS-loggarna migreras (`npm run migrate:logs`) innan testerna körs.
-  3. **Bygg (`build`)**: Bygger Vue-klientens produktionsfiler (`npm run build`).
-  4. **Image (`image`)**: Docker image-bygge (multi-stage) och publicering till GitHub Packages (`ghcr.io`) vid push till `main`. Körs efter att `build` är godkänt (`needs: [build]`).
-
-### Deploy
-Två deployjobb efter varje merge till `main`, oberoende av varandra (se `docs/pipeline.md`):
-
-- *Deploy → Azure staging* (M6): staging skapas en gång med `infra/azure/skapa-staging.sh`, jobbet byter image till commitens sha.
-- *Deploy → Azure Functions* (M7): function-appen skapas en gång med `infra/azure/skapa-funktion.sh`, jobbet lägger upp `functions/` och röktestar `process-image`. Kräver variabeln `AZURE_FUNCTION_APP` på miljön `azure-staging`; samma OIDC-identitet som M6. Nyckeln ligger inte i GitHub – jobbet hämtar den.
-
-Se fullständig arkitektur och flödesdiagram i [docs/pipeline.md](docs/pipeline.md).
-
-## I molnet (M6)
-
-Staging kör i **Azure Container Apps** som en app med fyra containrar (`infra/azure/staging.yaml`). Skapa den en gång med `infra/azure/skapa-staging.sh`, ge pipelinen en identitet med `infra/azure/identitet.sh` (OIDC – inga lösenord i GitHub, bara id:n som variabler på miljön `azure-staging`); därefter deployar pipelinen vid varje merge till `main` (jobbet *Deploy → Azure staging*, se `docs/pipeline.md`): byter image till commitens sha, väntar tills `/api/health` svarar med samma sha, röktestar `/graphql`. Appen skalar till noll mellan passen: första anropet väcker den (räkna med en minut), och databaserna seedas om vid varje kallstart (`SEED_ON_START=1`). Beslutet och alternativen står i `docs/decisions/hosting.md`.
-
-Staging: https://utpost-staging.blackglacier-52e63275.swedencentral.azurecontainerapps.io
-
-### Arkitektur & Detaljer
-- **Sidecar-arkitektur i Container Apps:**
-  Hela stacken driftsätts som en gemensam Azure Container App med fyra containrar (sidecars) som delar `localhost`:
-  - `client`: Nginx (`:80`), tar emot all extern trafik, levererar de statiska SPA-filerna och proxar `/api/` samt `/graphql` internt.
-  - `api`: Node.js 22 Express (`:4000`), GraphQL- och REST-backend. Kör automatisk seedning vid uppstart (`SEED_ON_START=1`).
-  - `postgres` (PostgreSQL 16) & `mongo` (MongoDB 8.2): Isolerade databaser för staging.
-- **Skalning till noll:** Applikationen är konfigurerad för att kunna skala ner till 0 repliker vid inaktivitet för att spara resurser inom gratiskvoten.
-- **Lösenordsfri autentisering (OIDC):** Driftsättningen loggar in mot Azure med GitHubs OpenID Connect-identitet (`azure/login@v3`). Inga Azure-lösenord eller client secrets sparas i GitHub – endast icke-känsliga miljövariabler (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RG`, `AZURE_APP`, `AZURE_URL`).
-- **Deterministiska revisioner:** Varje deploy uppdaterar `api` och `client` med unika revision-suffix (`sha-<commit>-api` och `sha-<commit>`), vilket gör varje driftsättning spårbar till exakt git-commit.
-- **Köade deployer (`concurrency`):** `group: deploy-staging` med `cancel-in-progress: false` säkerställer att deployer ställs i kö och aldrig avbryter varandra mitt i en revision.
-- **Hälsokontroll & Röktest:** Pipelinen pollar `/api/health` tills den nya revisionen är aktiv, följt av ett röktest mot `/graphql` genom Nginx-proxyn för att verifiera att hela datakedjan (Nginx → API → Postgres) svarar korrekt med data ur databasen.
-- **Infrastruktur & Setup:** Skript och YAML-mallar finns under `infra/azure/`:
-  - `infra/azure/skapa-staging.sh`: Skapar resursgrupp, Container Apps-miljö och driftsätter appen ur `staging.yaml`.
-  - `infra/azure/identitet.sh`: Skapar Service Principal med federerad OIDC-inloggning och konfigurerar GitHub-miljön `azure-staging`.
-  - `infra/azure/staging.yaml`: Deklarativ specifikation för Container Appen och dess sidecars.
-
-## Branchstrategi
-
-Vi använder två huvudbranches – `main`, och `dev` – samt kortlivade feature-branches för enskilda uppgifter.
-
-- **`main`** – Slutgiltig branch för produkten, den som är live för användare. Alltid skyddad.
-
-- **`dev`** – Säker miljö för att testa pushad kod, skyddad från `main`. Använder dummy-data och en separat databas så att den skarpa databasen aldrig påverkas.
-- **Feature-branches** – Varje uppgift utvecklas i en egen branch utgående från `dev`, för att kunna fördela arbetet i teamet utan att krocka med varandra.
-
-**Varför den här strategin?**
-
-Den följer etablerad branch-standard och fail-safe-metodik, och passar projektets och teamets storlek. `main` hålls alltid skyddad och stabil, medan `dev` fungerar som en labbmiljö där vi kan testa och felsöka pushad kod utan risk för produktionen.
-
-## Working agreement
-
-Så här jobbar vi tillsammans i teamet.
-
-**Pushfrekvens**
-Efter varje avslutad delfunktion.
-
-**Vad krävs för att godkänna en PR?**
-- Minst 1 godkännande
-- CI/tester ska vara gröna (quality, integration och build)
-- PR-mallen ska vara ifylld
-
-**Hur når vi varandra?**
-- Discord & Slack, främst Discord.
-- Förväntad svarstid: inom 2h på varddagar.
-- Okej att ringa? Ja
-
-**Vad gör vi när någon fastnar?**
-Fråga i Discord när som helst, boka in en snabb pardev-session.
-

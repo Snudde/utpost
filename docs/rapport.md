@@ -1,44 +1,56 @@
 # Utpost: rapport
 
-Teamrepo: [Snudde/utpost](https://github.com/Snudde/utpost) · Skriven mot `main` 2026-12-16, taggen `M12` är inte satt (se del 4) · I teamet: Benjamin Klingberg, Kalle Salomonsson, Oskar Svedlund
+Teamrepo: [Snudde/utpost](https://github.com/Snudde/utpost) · Skriven mot taggen `M12` · I teamet: Benjamin Klingberg, Kalle Salomonsson, Oskar Svedlund
 
 ## 1 Utpost före och efter
 
-Skuldtabellen ur [`docs/debt.md`](debt.md). Vi inventerade elva skulder.
+Skuldtabellen ur [`docs/debt.md`](debt.md). Tio av tolv är betalda, två delvis.
 
 | # | Skulden vi ärvde | Status | Var det syns |
 |---|---|---|---|
-| 1 | Hemligheter hårdkodade i koden | Betald | [`config.js`](../api/src/config.js): API:et startar inte utan en lång `JWT_SECRET` ur miljön |
+| 1 | Hemligheter hårdkodade i koden | Delvis | Staging har en egen nyckel, [`skapa-staging.sh`](../infra/azure/skapa-staging.sh). Men [`config.js`](../api/src/config.js) har ett reservvärde, så API:et startar även utan |
 | 2 | SQL-injektion i sök | Betald | [`guides.ts`](../api/src/routes/guides.ts). [#80](https://github.com/Snudde/utpost/pull/80) visar att testet blir rött utan fixen |
 | 3 | Radera tur utan inloggning | Betald | [`tours.js`](../api/src/routes/tours.js), [#49](https://github.com/Snudde/utpost/pull/49) |
 | 4 | Bildmått utan gräns | Betald | [`photos.js`](../api/src/routes/photos.js), [#76](https://github.com/Snudde/utpost/pull/76) |
-| 5 | Lösenord i klartext | Delvis | Hashas med scrypt i [`password.js`](../api/src/lib/password.js), men hashen läcker i ett REST-svar (del 4) |
+| 5 | Lösenord i klartext | Betald | Hashas med scrypt i [`password.js`](../api/src/lib/password.js). Hashen läckte i ett REST-svar tills [#93](https://github.com/Snudde/utpost/pull/93) |
 | 6 | Bildbehandling blockerar servern | Betald | [`functions/`](../functions/src/process-image.js), [#74](https://github.com/Snudde/utpost/pull/74): längsta health-svaret under last gick från 696 till 8 ms |
 | 7 | JWT i 30 dagar i localStorage | Delvis | 1 timme och bara i minnet ([`token.ts`](../client/src/lib/token.ts)), men går inte att återkalla |
-| 8 | N+1-frågor i turlistan | Delvis | GraphQL: 139 frågor blev 4 ([#66](https://github.com/Snudde/utpost/pull/66)). `GET /api/tours` i REST har kvar loopen |
+| 8 | N+1-frågor i turlistan | Betald | 139 frågor blev 4 i GraphQL ([#66](https://github.com/Snudde/utpost/pull/66)). REST-listan är borttagen i [#93](https://github.com/Snudde/utpost/pull/93) |
 | 9 | Fel sväljs och anrop hänger | Betald | Felhanteraren i [`app.js`](../api/src/app.js) och [`wrap.js`](../api/src/lib/wrap.js), [#77](https://github.com/Snudde/utpost/pull/77) |
 | 10 | Duplicerad, oanvänd komponent | Betald | Hela React-klienten är borttagen i [#73](https://github.com/Snudde/utpost/pull/73) |
 | 11 | Saknad höjd räknas som havsnivå | Betald | [`tours.ts`](../client/src/lib/tours.ts) och [`tours.test.ts`](../client/src/lib/tours.test.ts) |
+| 12 | Ingen dokumentation om varför | Betald | [`docs/decisions/`](decisions/) och [README](../README.md) |
 
 ## 2 Arkitekturen i dag
 
 ```mermaid
 flowchart LR
-  B[Webbläsaren<br/>Vue, Pinia, urql] --> N[nginx]
-  N -->|/graphql och /api| A[API<br/>Express, GraphQL Yoga]
-  A --> P[(Postgres)]
-  A --> M[(MongoDB)]
-  A --> C[Contentful]
-  A --> F[Azure Functions<br/>process-image]
+  B["Webbläsaren"] --> K
+  subgraph ACA["Azure Container Apps: utpost-staging"]
+    K["Klienten: Vue i nginx"]
+    A["API:et: Express och GraphQL Yoga"]
+    P[("Postgres")]
+    M[("MongoDB")]
+  end
+  K -->|"/graphql och /api"| A
+  A -->|"användare, guider, turer"| P
+  A -->|"mätpunkter"| M
+  A -->|"guidetext och notiser"| C["Contentful"]
+  C -->|"webhook vid publicering"| A
+  A -->|"bildens mått"| F["Azure Functions: process-image"]
+  G["GitHub Actions"] -->|"bygger images"| R["GHCR"]
+  R -->|"images"| ACA
+  G -->|"deploy"| ACA
+  G -->|"deploy"| F
 ```
 
-Klienten är en Vue-app som nginx skickar ut som statiska filer. Alla anrop går till samma adress, och nginx skickar `/graphql` och `/api` vidare till API:et. Listor och sammansatta vyer läses med GraphQL, medan inloggning, bilder och turens detaljsida använder REST. Användare, guider, turer och uppgifter om bilderna ligger i Postgres. Turernas mätpunkter läses ur MongoDB i GraphQL, och guidernas brödtext och redaktionens notiser kommer från Contentful. Bildarbetet görs av en funktion utanför API:et, så att en uppladdning inte stoppar andra anrop. Pipelinen kör lint, typer, tester, säkerhetsskanning och prestandabudget på varje PR. Efter merge till `main` byggs imagerna och läggs ut i Azure, och deployen blir grön först när `/api/health` svarar med rätt sha ([`docs/pipeline.md`](pipeline.md)).
+Klienten, API:et och båda databaserna kör som fyra containrar i en app i Azure, medan bildfunktionen är en egen tjänst och Contentful ligger hos leverantören. Webbläsaren pratar bara med nginx, som skickar `/graphql` och `/api` vidare till API:et. Listor och sammansatta vyer läses med GraphQL, medan inloggning, bilder och turens sida använder REST. Användare, guider, turer och bilduppgifter ligger i Postgres, och MongoDB har en kopia av mätpunkterna som bara GraphQL läser. Lokalt är det samma images i Docker, men där finns databaserna kvar mellan starterna, medan de i molnet fylls om när appen har vilat. Pipelinen kontrollerar varje PR, och efter merge blir deployen grön först när `/api/health` svarar med rätt commit ([`pipeline.md`](pipeline.md)). Skälen till varje val står i [`docs/decisions/`](decisions/).
 
 ## 3 Tre beslut vi står för
 
 ### GraphQL bredvid REST
 
-Vi läser listor och sammansatta vyer med GraphQL och behåller REST för inloggning, uppladdning och hälsokontroll. Alternativet var att bara ha REST och bygga smalare endpoints för varje vy. Det hade gått, men varje ny vy hade krävt en ändring i API:et. Med GraphQL gick turlistan från 282 kB till 7 kB. Priset är två vägar in till samma data, och båda måste skyddas. Det har vi redan fått betala: GraphQL kan inte lämna ut lösenordshashen, men den gamla REST-listan gör det. Beslutet: [`api-stil.md`](decisions/api-stil.md).
+Vi läser listor och sammansatta vyer med GraphQL och behåller REST för inloggning, uppladdning och hälsokontroll. Alternativet var att bara ha REST och bygga smalare endpoints för varje vy. Det hade gått, men varje ny vy hade krävt en ändring i API:et. Med GraphQL gick turlistan från 282 kB till 7 kB. Priset är två vägar in till samma data, och båda måste skyddas. Det har vi redan fått betala: GraphQL kan inte lämna ut lösenordshashen, men den gamla REST-listan gjorde det tills vi tog bort den i [#93](https://github.com/Snudde/utpost/pull/93). Beslutet: [`api-stil.md`](decisions/api-stil.md).
 
 ### Contentful för redaktionens innehåll
 
@@ -50,25 +62,24 @@ Hela Utpost ritas i webbläsaren, även guidesidorna. Alternativet var att bygga
 
 ## 4 Kända brister och vad vi hade gjort annorlunda
 
-**Det som inte är klart:** M11 är inte taggad. AI-granskningen finns i [#89](https://github.com/Snudde/utpost/pull/89), men utvärderingen av den är inte gjord. M12 är inte påbörjad, så `docs/known-issues.md` och `docs/demo.md` saknas. Bristerna står därför här.
+Ingen känd brist är kritisk. Hela listan, med skälet till att var och en inte stoppar `v1.0`, står i [`known-issues.md`](known-issues.md). De viktigaste:
 
-| Brist | Var | Följd |
-|---|---|---|
-| `GET /api/tours` skickar hela användarraden | [`tours.js`](../api/src/routes/tours.js) | E-post och `password_hash` går att läsa utan inloggning |
-| `GET /api/users` kräver ingen inloggning | [`users.js`](../api/src/routes/users.js) | Alla användares e-post och roll är öppna |
-| Registreringen tar emot `role: "editor"` | [`auth.ts`](../api/src/routes/auth.ts) | Vem som helst kan göra sig till redaktör |
-| Oväntade fel svarar med `stack` | [`app.js`](../api/src/app.js) | Anroparen ser filer och sökvägar på servern |
-| `createTour` i GraphQL validerar inte indata | [`resolvers.js`](../api/src/graphql/resolvers.js) | Orimliga längder och långa texter sparas, till skillnad från i REST |
-| Nya turer skrivs bara till Postgres | [`resolvers.js`](../api/src/graphql/resolvers.js) | MongoDB fylls bara av migreringen |
-| Omladdning av sidan loggar ut | [`token.ts`](../client/src/lib/token.ts) | Refresh-token i en httpOnly-cookie saknas |
+| Brist | Följd |
+|---|---|
+| Databaserna fylls om när appen har vilat | Turer och konton som någon har skapat försvinner. Det är valt för staging, där allt är testdata |
+| API:et startar utan `JWT_SECRET` | Glöms den i en ny miljö används nyckeln som står i koden. Staging har en egen |
+| En token går inte att återkalla, och en omladdning loggar ut | Refresh-token i en httpOnly-cookie saknas |
+| Opublicerade guider syns i listan | 5 av 40 guider i testdatan går att läsa fast de inte är publicerade |
+| Nya turer skrivs bara till Postgres | MongoDB fylls bara av migreringen |
+| AI-granskningen är bara bedömd på fyra punkter (M11) | Två var träffar. Det är för få för att säga hur ofta den har rätt |
 
-Staging-data är påhittad, så inga riktiga personer berörs. Det är ändå samma kod som hade gått till produktion.
+Strax före `M12` stängde vi fyra säkerhetshål i [#93](https://github.com/Snudde/utpost/pull/93): två REST-vägar som lämnade ut personuppgifter, en registrering där vem som helst kunde bli redaktör och felsvar som visade filer på servern.
 
 **Vad vi hade gjort annorlunda:**
 
-- **Tagit bort REST-vägarna när GraphQL ersatte dem.** Klienten använder inte längre `GET /api/tours`, och `GET /api/users` väntar på en adminsida som aldrig byggdes. Vi säkrade det vi använde och glömde det som låg kvar.
+- **Tagit bort REST-vägarna när GraphQL ersatte dem.** I oktober skrev vi i [`api-stil.md`](underlag/api-stil.md) att `GET /api/tours` lämnade ut lösenordshashen. Klienten slutade använda den, men vi tog inte bort den förrän i december.
 - **Väntat med MongoDB.** Vi valde två databaser för att bli av med N+1-frågorna. Det som löste dem var DataLoader, som också fungerar mot Postgres. Nu har vi två databaser att drifta, och turerna är delade mellan dem.
-- **Testat vad svaren innehåller, inte bara vem som får anropa.** Testerna kontrollerar inloggningssvaret men inte turlistan, och därför var de gröna trots läckan.
+- **Testat vad svaren innehåller, inte bara vem som får anropa.** Testerna kontrollerade inloggningssvaret men inte turlistan, och därför var de gröna trots läckan.
 
 ## 5 Kursmålen i repot
 
