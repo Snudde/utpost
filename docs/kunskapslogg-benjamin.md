@@ -216,30 +216,16 @@ Hur ofta AI-granskningen faktiskt har rätt, eftersom vi inte har utvärderat de
 
 ### M12 Vecka 49 – Snabb
 
-**Kursmål: ** 
+**Kursmål: Inget eget** 
 
 ### Vad jag förstått
 
+Förstått vad en release candidate är och varför man fryser funktioner innan en release. Lärt mig skilja på en känd brist och en kritisk brist, och att ett beslutsdokument behöver säga vad som hade fått oss att byta. Även sett att gröna tester inte räcker, bilduppladdningen fungerade lokalt men stoppades av vår CSP i molnet.
+
 ### Var det syns i mitt arbete
 
-**Branches jag jobbat i:** 
+**Branches jag jobbat i:** "m12-feature-freeze, fix-image-upload"
 
 ### Kvar att förstå
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Hur man driver en app i riktig produktion, med databaser som finns kvar och inloggningar som går att återkalla.
