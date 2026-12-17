@@ -13,21 +13,18 @@ export const uploadTourPhoto = async (
   return svar
 }
 
-export const readImageDimensions = (file: File): Promise<{ width: number; height: number }> =>
-  new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => {
-      URL.revokeObjectURL(url)
-      if (img.naturalWidth < 1 || img.naturalHeight < 1) {
-        reject(new Error('Bilden saknar giltiga dimensioner.'))
-        return
-      }
-      resolve({ width: img.naturalWidth, height: img.naturalHeight })
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(url)
-      reject(new Error('Kunde inte läsa vald fil som en bild.'))
-    }
-    img.src = url
-  })
+// createImageBitmap och inte en <img> med blob-URL: CSP:n i nginx (img-src 'self' data:) stoppar
+// blob-URL:er, så uppladdningen fungerade i vite men aldrig i molnet.
+export const readImageDimensions = async (
+  file: File,
+): Promise<{ width: number; height: number }> => {
+  let bitmap: ImageBitmap
+  try {
+    bitmap = await createImageBitmap(file)
+  } catch {
+    throw new Error('Kunde inte läsa vald fil som en bild.')
+  }
+  const { width, height } = bitmap
+  bitmap.close()
+  return { width, height }
+}
