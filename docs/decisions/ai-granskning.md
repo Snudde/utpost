@@ -1,7 +1,5 @@
 # Beslutsdokument: AI-granskningen i pipelinen (M11)
 
-*Ett av teamets beslutsdokument. Skrivs i M11.*
-
 **Datum:** 2026-12-16  
 **Beslut:** AI-steget får läsa diffen och skriva en kommentar på PR:en. Det får inte stoppa en merge, ändra kod eller ersätta den mänskliga granskaren.
 

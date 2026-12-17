@@ -1,6 +1,6 @@
 # AI i flödet
 
-*Skrivs i M11. Här står vad ni har kopplat in, hur ofta det har rätt och vilka regler ni har för det. Underlaget är era egna PR:ar, inte labbens. Ni ska kunna säga när ni litar på kommentaren och när ni inte gör det – med exempel.*
+Här står vad vi har kopplat in, vad det skickar och till vem, hur ofta det har rätt på våra egna PR:ar och vilka regler vi har för det. Varför steget bara får föreslå står i [beslutet](decisions/ai-granskning.md).
 
 ## Vad vi kopplade in
 
@@ -9,6 +9,8 @@ Workflowen [`ai-review.yml`](../.github/workflows/ai-review.yml) kör jobbet **A
 Den ser inte resten av repot, databasen eller besluten i `docs/`. En diff över 1 500 rader granskas inte, och PR:ar från forkar hoppas över.
 
 **Kostnad:** *fylls i ur raden `Tokens:` i första granskningens logg.* Priset är $4 per miljon tokens in och $20 per miljon ut, tänkandet inräknat ([prislistan](https://platform.claude.com/docs/en/about-claude/pricing), läst 2026-12-16). Taken i skripten (60 000 tecken diff, 16 000 tokens svar) gör att en granskning kan kosta högst runt $0,40. Varje push till en öppen PR är en ny granskning.
+
+**Hållbarhet:** varje anrop kostar både pengar och energi, så vi skickar så lite som möjligt. En PR som bara ändrar text eller dokument skickar ingenting och kostar ingenting. Lockfilen och genererade typer är bortvalda, en ny push avbryter granskningen av den förra, och modellen tänker på nivån `medium` och inte högre.
 
 ## Vad vi skickar, och till vem
 
@@ -22,11 +24,11 @@ Den ser inte resten av repot, databasen eller besluten i `docs/`. En diff över 
 | Kan det sparas längre? | Ja. Flaggas innehållet som brott mot användningsreglerna sparas det i upp till 2 år, och klassificeringen i upp till 7 år. Även lagkrav kan förlänga tiden. | Samma sida |
 | Tränas modeller på det? | Nej, inte som standard för API:et. Undantaget är om man själv lämnar feedback eller väljer att dela data. Vårt steg gör inget av det. | [Is my data used for model training?](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training) (uppdaterad 2026-08-18) |
 
-Nyckeln hör till kursens konto, inte vårt. Vilka inställningar kontot har för datadelning kan vi inte se. Svaren gäller standardvillkoren.
+Kursens nyckel gav `401` i [#91](https://github.com/Snudde/utpost/pull/91) och [#93](https://github.com/Snudde/utpost/pull/93), så nyckeln hör nu till ett eget konto i teamet. Den ligger bara som secret i GitHub. Svaren ovan gäller standardvillkoren och ändras om någon slår på datadelning på kontot.
 
 ## Utvärderingen
 
-*Minst tre punkter ur AI-kommentarer på era egna PR:ar. Minst en där granskningen hade fel eller inte kunde veta.*
+**Träff:** rätt och värt att åtgärda. **Miss:** fel, eller rätt men oviktigt. **Oavgjord:** kräver något modellen inte kan se, så en människa måste avgöra.
 
 | PR | Punkten i några ord | Träff / miss / oavgjord | Varför | Vad vi gjorde |
 |---|---|---|---|---|
@@ -44,8 +46,6 @@ Nyckeln hör till kursens konto, inte vårt. Vilka inställningar kontot har fö
 
 ## Den genererade komponenten
 
-*En Vue-komponent i ert Utpost som en språkmodell skrev först och ni sedan gjorde till er egen.*
-
 [`NewTourForm.vue`](../client/src/components/NewTourForm.vue) på `/turer/ny`: formuläret där en inloggad användare registrerar en tur. Mutationen `createTour` har funnits i API:et sedan M4, men klienten har aldrig haft något sätt att använda den.
 
 **Prompten, ordagrant:**
@@ -57,7 +57,7 @@ Nyckeln hör till kursens konto, inte vårt. Vilka inställningar kontot har fö
 | | |
 |---|---|
 | Commiten med den genererade koden, orörd | [`149ed80`](https://github.com/Snudde/utpost/commit/149ed80e284b28467d466a8f891ac55ec87c1b21) |
-| PR:en med anpassningarna | *länkas när PR:en är öppnad* |
+| PR:en med anpassningarna | [#91](https://github.com/Snudde/utpost/pull/91) |
 | Se skillnaden | `git diff 149ed80 HEAD -- client/src/components/NewTourForm.vue` |
 
 **Det vi ändrade, och varför:**
