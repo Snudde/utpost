@@ -38,7 +38,7 @@ Cloud 3 och 10: PR #30 och PR #29, lint- och prettierfixar i `client/eslint.conf
 
 ### Kvar att förstå
 
-Pipelinen gick till slut igenom, men jag rättade lint- och prettierfelen ett i taget utan att riktigt förstå varför de uppstod. Jag vill därför läsa på mer om hur ESLint och Prettier är konfigurerade. Pinia har jag mest sett i genomgångar hittills, så nästa steg är att testa en egen store i en vy.
+Pipelinen gick till slut igenom, men jag rättade lint- och prettierfelen ett i taget utan att riktigt förstå varför de uppstod. Jag vill därför läsa på mer om hur ESLint och Prettier är konfigurerade.
 
 ## Vecka 40 – TypeScript genom stacken och kvalitetssäkring
 
@@ -60,7 +60,7 @@ Cloud 5 och 6: PR #45, typecheck i `.github/workflows/ci.yml` som failar när in
 
 ### Kvar att förstå
 
-Jag vill bli säkrare på typer, framför allt hur de används i backend. Jag vill också förstå fler användningsområden för stores och lära mig mer om regressionstester.
+Jag vill bli säkrare på typer, framför allt hur de används i backend. Jag vill också förstå mer om regressionstester.
 
 ## Vecka 41 – NoSQL och containrar
 
@@ -80,7 +80,7 @@ Cloud 4 och 7: PR #53, MongoDB som tjänst i `docker-compose.dev.yml`.
 
 ### Kvar att förstå
 
-Jag vill få mer praktisk erfarenhet av NoSQL och MongoDB. Med Docker vill jag lära mig mer om hur man minskar storleken på images och bygger dem direkt i en pipeline.
+Jag vill få mer praktisk erfarenhet av NoSQL och MongoDB.
 
 ## Vecka 42 – GraphQL-API v1
 
@@ -88,18 +88,16 @@ Jag vill få mer praktisk erfarenhet av NoSQL och MongoDB. Med Docker vill jag l
 
 ### Vad jag förstått
 
-Fullstack 2, 11 och 19: Jag har fått en grundläggande förståelse för GraphQL och när det kan vara användbart. Jag förstår hur REST och GraphQL kan kombineras och hur arkitekturval påverkar datalagring och prestanda.
+Fullstack 2, 11 och 19: Har fått en grundläggande förståelse för GraphQL och när det kan vara användbart. Jag förstår lite om hur REST och GraphQL kan kombineras och hur arkitekturval påverkar datalagring och prestanda.
 
-Cloud 3, 4 och 10: Jag har lärt mig att minska storleken på Docker-images med multi-stage builds och nginx. Jag har även fått en bättre förståelse för hur container-images byggs och paketeras i en pipeline inför driftsättning i molnet.
+Cloud 3, 4 och 10: Lärt mig att minska storleken på Docker-images med multi-stage builds och nginx. Jag har även fått en bättre förståelse för hur container-images byggs och paketeras i en pipeline inför driftsättning i molnet.
 
 ### Var det syns i mitt arbete
 
 Fullstack 2, 11 och 19: PR #63, GraphQL flyttat till `api/package.json` och första versionen av `docs/decisions/api-stil.md`.
 
-Cloud 3, 4 och 10: Inget eget PR den här veckan.
+Cloud 3, 4 och 10: Inget eget PR den här veckan, men mob-kodade i brancherna "docker-image-pipeline, m4-final-docs".
 
 ### Kvar att förstå
 
 När jag flyttade GraphQL till `api`-mappen insåg jag att jag fortfarande är osäker på när vi bör använda REST respektive GraphQL i vårt API. Det vill jag förstå bättre.
-
-Jag vill även hitta ett sätt att hålla dokumentationen om API-stil uppdaterad när schemat ändras, så att den inte blir inaktuell.
