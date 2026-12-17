@@ -10,7 +10,7 @@ Jag har även gått igenom några etablerade Git-workflows, som GitHub Flow, Git
 
 ### Var det syns i mitt arbete
 
-Fullstack 4: Sektionen Branchstrategi i `docs/README.md`.
+Fullstack 4: PR #3, PR-mall i `.github/PULL_REQUEST_TEMPLATE.md`, `.github/CODEOWNERS` och uppstädad `README.md`. Branchstrategin finns i sektionen Branchstrategi i `README.md`.
 
 ### Kvar att förstå
 
@@ -32,9 +32,9 @@ Cloud 3 och 10: Vi byggde en pipeline från grunden i gruppen. Den kör bland an
 
 ### Var det syns i mitt arbete
 
-**Branches jag jobbat i:** "m1-vue-client", "cleanup-starter-code", "pipeline-test", "prettier-correction", "script-changes", "header"
+Fullstack 5: PR #27, Vue-klienten som eget workspace i `client/`. PR #31, bortrensad startkod och en första `ToursView`. PR #34, script i root-`package.json` som startar API och klient samtidigt. PR #38, `ToursDetailView` med routes i `client/src/router/index.js` och en egen Header-komponent.
 
-Jag flyttade in Vue-klienten som ett eget workspace (`client/`) och rensade bort startkoden. Jag lade även till ett script i root-`package.json` som startar API och klient samtidigt. Utöver det fixade jag lint- och prettierfel och byggde `TourDetailsView` med tillhörande routes och en egen Header-komponent.
+Cloud 3 och 10: PR #30 och PR #29, lint- och prettierfixar i `client/eslint.config.js`, `client/.prettierrc.json` och `.github/workflows/ci.yml` så att pipelinen gick igenom.
 
 ### Kvar att förstå
 
@@ -54,9 +54,9 @@ Cloud 5 och 6: Jag lade till typecheck i pipelinen och såg till att den failar 
 
 ### Var det syns i mitt arbete
 
-**Branches jag jobbat i:** "import-errors", "adding-tests", "ci-typecheck", "testing-document", "debt-3-delete-auth"
+Fullstack 3 och 12: PR #43, rättade importfel i `api/src/routes/`. PR #44, kantfall i `client/src/lib/tours.test.ts` och komponenttester i `client/src/components/GuideDetail.test.ts`. PR #49, skuld #3 med `app` utbruten till `api/src/app.js` och regressionstest i `api/src/routes/tours.test.js`. PR #46, första versionen av `docs/testing.md`.
 
-Jag rättade importfel efter TypeScript-omvandlingen och lade till tester för `elevationGain` och `GuideDetail`. Jag lade också in typecheck i pipelinen och skrev den första versionen av testdokumentet. Slutligen åtgärdade jag skuld #3 med ett regressionstest för DELETE utan inloggning. Testet failade först och gick igenom efter fixen.
+Cloud 5 och 6: PR #45, typecheck i `.github/workflows/ci.yml` som failar när inga tester hittas.
 
 ### Kvar att förstå
 
@@ -74,9 +74,9 @@ Cloud 4 och 7: Jag har lärt mig grunderna i Docker, från Dockerfile till docke
 
 ### Var det syns i mitt arbete
 
-**Branches jag jobbat i:** "mongo-config"
+Fullstack 1, 10 och 19: PR #53, MongoDB-anslutning i `api/src/db/mongo.js` och health-checks för båda databaserna i `api/src/app.js`.
 
-Jag lade till MongoDB i utvecklingsmiljön och health-checks för båda databaserna i API:t.
+Cloud 4 och 7: PR #53, MongoDB som tjänst i `docker-compose.dev.yml`.
 
 ### Kvar att förstå
 
@@ -94,9 +94,9 @@ Cloud 3, 4 och 10: Jag har lärt mig att minska storleken på Docker-images med 
 
 ### Var det syns i mitt arbete
 
-**Branches jag jobbat i:** "graphql-fix"
+Fullstack 2, 11 och 19: PR #63, GraphQL flyttat till `api/package.json` och första versionen av `docs/decisions/api-stil.md`.
 
-Jag flyttade GraphQL-installationen till `api`-mappen och skrev den första versionen av dokumentet om API-stil.
+Cloud 3, 4 och 10: Inget eget PR den här veckan.
 
 ### Kvar att förstå
 
