@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { app } from '../app.js';
 import { pool } from '../db/client.js';
 import { mongo } from '../db/mongo.js';
@@ -255,5 +255,19 @@ describe('Validering av indata – A10 Mishandling of Exceptional Conditions', (
     });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'ogiltig JSON' });
+  });
+
+  it('ett oväntat fel ger 500 utan detaljer – stacken hamnar i loggen, inte i svaret', async () => {
+    const query = vi.spyOn(pool, 'query').mockRejectedValueOnce(new Error('databasen är borta'));
+    const logg = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const res = await api('/api/tours/latest');
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: 'internt fel' });
+      expect(logg.mock.calls.flat().join()).toContain('routes.test.js'); // en rad ur stacken
+    } finally {
+      query.mockRestore();
+      logg.mockRestore();
+    }
   });
 });
