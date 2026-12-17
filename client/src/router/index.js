@@ -13,6 +13,12 @@ const router = createRouter({
     },
     { path: '/turer', name: 'tours', component: () => import('../views/ToursView.vue') },
     {
+      path: '/turer/ny',
+      name: 'new-tour',
+      component: () => import('../views/NewTourView.vue'),
+      meta: { requiresAuth: true }, // M11: utloggad → inloggningen, och sedan tillbaka hit
+    },
+    {
       path: '/turer/:id',
       name: 'tour',
       component: () => import('../views/ToursDetailView.vue'),
