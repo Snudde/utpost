@@ -79,7 +79,7 @@ Staging-data är påhittad, så inga riktiga personer berörs. Det är ändå sa
 | Fullstack 12 · TypeScript | [`shared/src/index.ts`](../shared/src/index.ts), [`codegen.ts`](../client/codegen.ts) |
 | Fullstack 13 · AI-verktyg säkert, etiskt och hållbart | [#89](https://github.com/Snudde/utpost/pull/89): `docs/ai-in-pipeline.md` och workflowen `ai-review.yml` |
 | Fullstack 14 · OWASP-sårbarheter | [`security.md`](security.md), [`routes.test.js`](../api/src/routes/routes.test.js) |
-| Fullstack 15 · Tolka och anpassa AI-genererad kod | **FYLL I:** länken till PR:en med `NewTourForm.vue` |
+| Fullstack 15 · Tolka och anpassa AI-genererad kod | [#91](https://github.com/Snudde/utpost/pull/91): `NewTourForm.vue`, genererad och sedan anpassad |
 | Fullstack 16 · Routing och state management | [`router/index.js`](../client/src/router/index.js), [`stores/auth.ts`](../client/src/stores/auth.ts) |
 | Fullstack 17 · Webbtjänst i valt ramverk | [`client/src/views/`](../client/src/views), [`app.js`](../api/src/app.js) |
 | Fullstack 18 · Headless CMS | [`contentful.js`](../api/src/cms/contentful.js), [`cms.md`](decisions/cms.md) |

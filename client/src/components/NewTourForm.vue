@@ -73,6 +73,10 @@ const submitAttempted = ref(false)
 const submitError = ref('')
 const createdTour = ref<CreatedTour | null>(null)
 
+// Formuläret visar km som resten av klienten, API:et lagrar hela meter. Vi validerar det avrundade
+// värdet, annars hade 0,0004 km godkänts och sparats som 0 meter.
+const distanceM = computed(() => Math.round(Number(form.distanceKm) * 1000))
+
 const validationErrors = computed(() => {
   const errors: Partial<Record<keyof FormState, string>> = {}
   const title = form.title.trim()
@@ -84,8 +88,7 @@ const validationErrors = computed(() => {
     errors.startedAt = 'Ange datum och klockslag.'
   }
 
-  const km = Number(form.distanceKm)
-  if (!(km > 0 && km <= DISTANCE_MAX_KM)) {
+  if (!(distanceM.value >= 1 && distanceM.value <= DISTANCE_MAX_KM * 1000)) {
     errors.distanceKm = `Ange längden i kilometer, högst ${DISTANCE_MAX_KM}.`
   }
 
@@ -131,8 +134,7 @@ async function onSubmit() {
       title: form.title.trim(),
       // datetime-local saknar tidszon och tolkas som användarens lokala tid
       startedAt: new Date(form.startedAt).toISOString(),
-      // formuläret visar km som resten av klienten, API:et lagrar hela meter
-      distanceM: Math.round(Number(form.distanceKm) * 1000),
+      distanceM: distanceM.value,
       guideId: form.guideId || null,
       notes: form.notes.trim() || null,
     },
