@@ -91,6 +91,18 @@ describe('NewTourForm (M11)', () => {
     expect(skickat).toEqual([])
   })
 
+  it('en längd som avrundas till 0 meter: inget skickas och felet visas', async () => {
+    const skickat = mockApi({ data: { createTour: { id: '205', title: 'Kvällstur' } } })
+    const user = userEvent.setup()
+    renderForm()
+    await fyllI(user)
+    await fireEvent.update(screen.getByLabelText('Längd (km)'), '0.0004')
+    await user.click(spara())
+
+    expect(await screen.findByText(/Ange längden i kilometer/)).toBeInTheDocument()
+    expect(skickat).toEqual([])
+  })
+
   it('nekad av API:et: felet läses upp och det användaren skrev är kvar', async () => {
     mockApi({
       data: null,
