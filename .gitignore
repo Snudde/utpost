@@ -2,3 +2,7 @@ node_modules
 dist
 .env
 uploads
+.lighthouseci
+diff.patch
+review.md
+logg.txt

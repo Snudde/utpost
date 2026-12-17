@@ -19,7 +19,7 @@
 - [ ] Koden har testats lokalt (dev-miljö)
 - [ ] Inga secrets eller känslig data har committats
 - [ ] Relevant dokumentation (README m.m.) är uppdaterad vid behov
-- [ ] PR:n är riktad mot rätt branch (`dev`, inte `main`)
+- [ ] PR:n är riktad mot `main`
 
 ## Relaterat issue
 

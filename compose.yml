@@ -1,0 +1,75 @@
+# Hela Utpost lokalt med ett kommando:  docker compose up --build
+# Bara databaserna (och appen med npm run dev på din dator):  docker compose up -d postgres mongo
+services:
+  postgres:
+    image: public.ecr.aws/docker/library/postgres:16
+    environment:
+      POSTGRES_USER: utpost
+      POSTGRES_PASSWORD: utpost
+      POSTGRES_DB: utpost
+    ports:
+      - "5433:5432" # på värden: 5433, så att npm run dev:api utanför Docker fortfarande fungerar
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck: # api väntar tills det här säger ok – annars startar API:et innan databasen svarar
+      test: ["CMD-SHELL", "pg_isready -U utpost -d utpost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    image: public.ecr.aws/docker/library/mongo:8.2 # låst till 8.2: taggarna 8, 8.0 och latest vägrar starta på ny Docker Desktop (Linux-kärna 6.19+, SERVER-121912)
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: utpost
+      MONGO_INITDB_ROOT_PASSWORD: utpost
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: utpost-api 
+    build:
+      context: . # repots rot, inte api/ – Dockerfilen kopierar shared/ också
+      dockerfile: api/Dockerfile
+    environment:
+      # Inne i compose-nätverket heter databaserna som tjänsterna: postgres och mongo, inte localhost.
+      # Portarna är containrarnas egna (5432), inte de publicerade (5433).
+      DATABASE_URL: postgres://utpost:utpost@postgres:5432/utpost
+      JWT_SECRET: ${JWT_SECRET:-} # M8 (H4): från .env (gitignorerad, se .env.example) – inget värde i repot. Saknas den startar api, men ingen kan logga in
+      MONGO_URL: mongodb://utpost:utpost@mongo:27017/utpost?authSource=admin
+      SEED_ON_START: "1"
+      IMAGE_FUNCTION_URL: ${IMAGE_FUNCTION_URL:-http://host.docker.internal:7071/api/process-image}
+      IMAGE_FUNCTION_KEY: ${IMAGE_FUNCTION_KEY:-}
+    # Inga ports: browsern når API:et genom nginx i client (/api och /graphql skickas vidare
+    # till api:4000 inne i nätverket). Felsöka API:et direkt? Lägg tillbaka  ports: - "4000:4000"
+      CONTENTFUL_SPACE_ID: ${CONTENTFUL_SPACE_ID:-}
+      CONTENTFUL_DELIVERY_TOKEN: ${CONTENTFUL_DELIVERY_TOKEN:-}
+      CONTENTFUL_PREVIEW_TOKEN: ${CONTENTFUL_PREVIEW_TOKEN:-}
+      CMS_WEBHOOK_SECRET: ${CMS_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  client:
+    image: utpost-client
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    environment:
+      - API_UPSTREAM=api:4000
+    ports:
+      - "3001:80" # nginx lyssnar på 80 i containern
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  mongodata:
