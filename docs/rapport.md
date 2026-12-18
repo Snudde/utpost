@@ -115,4 +115,6 @@ Strax före `M12` stängde vi fyra säkerhetshål i [#93](https://github.com/Snu
 
 ### Oskar Svedlund
 
-**FYLL I:** Oskar skriver sitt eget stycke, tre till fem PR:ar.
+- [#78](https://github.com/Snudde/utpost/pull/78): M8 krävde en röd pull request för att visa att pipelinen får blocka.
+- [#62](https://github.com/Snudde/utpost/pull/62): GraphQL Yoga i API:et (schema, resolvers och server) samt kopplade startsidan i Vue-klienten till ett GraphQL-anrop med delade typer och tester
+- [#55](https://github.com/Snudde/utpost/pull/55): Documentation för decision
