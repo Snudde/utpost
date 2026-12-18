@@ -26,13 +26,13 @@ Många Vue grunder och hur man bakar in typescript. Jag behöver öva upp färdi
 
 **Fullstack 5:** Denna vecka har jag lärt mig om hur man konfigurerar ihop nya workspaces och bygger smidiga shortcut kommandon i package-json för att underlätta migreringen från web till client. Jag har lärt mig skillnaden i syntax mellan Vue Router och React Router samt fått en översikt över Pinia och dess funktionalitet. 
 
-**Cloude 3 och 10:** Vi har tillsammans byggt en pipeline från scratch och kopplat på byggen på den såsom linter och formater kombinerat med branch protection rules.
+**Cloude 3 och 10:** Förstått att pipelinen kör lint, format, tester och bygge på en ren maskin för varje PR, så att "det fungerar hos mig" inte räcker. Den stoppar ingenting själv: det är branch protection som gör ett grönt jobb till ett krav för att få merga till `main`.
 
 ### Var det syns i mitt arbete
 
 **Branches jag jobbat i:** "fix-pipeline"
 
-Jag satte upp vår befintliga pipeline i teamprojektet.
+Jag satte upp vår pipeline i [#28](https://github.com/Snudde/utpost/pull/28).
 
 ### Kvar att förstå
 
@@ -84,11 +84,13 @@ Fördjupning i noSQL och mongoDB med mer praktiskt användande för att få bät
 
 **Fullstack 2, 11 och 19:** Översiktlig förståelse i vad graphQL är och dess användningsområden. Skapat förståelse för hur man kombinerar ett restAPI med graphQL och vad dess arkitektur innebär. Skapat förståelse i hur data-lagring och prestanda påverkas beroende av arkitektoniska beslut. 
 
-**Cloude 3, 4 och 10:** Förståelse för hur man kan effektivisera data-lagring i en dockerfile med hjälp av multi-stage och nginx. Lärt mig att bygga och paketera container-images i en pipeline för att senare kunna drivsätta i en molnmiljö.
+**Cloude 3, 4 och 10:** Förstått att multi-stage gör imagen mindre: Node behövs bara för att bygga, och det som körs är nginx med de färdiga filerna. I pipelinen byggs imagen först när kontrollerna är gröna (`needs: [build]`), och den publiceras bara från `main`, taggad med commitens sha så att man vet vilken kod som körs.
 
 ### Var det syns i mitt arbete
 
 **Branches jag jobbat i:** "docker-image-pipeline, m4-final-docs"
+
+Multi-stage och jobbet `Image` i [#64](https://github.com/Snudde/utpost/pull/64).
 
 ### Kvar att förstå
 
